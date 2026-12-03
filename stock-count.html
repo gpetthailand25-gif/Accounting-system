@@ -727,6 +727,87 @@ td.mono{font-family:var(--mono); font-size:12px;}
   .panel, .kpi, .bucket, .round-card, .count-item, tr, .print-header{ break-inside:avoid !important; page-break-inside:avoid !important; }
   .section-title{ break-after:avoid !important; page-break-after:avoid !important; }
 }
+
+/* ===== Executive Summary (ตัวใหญ่ อ่านง่าย มีสัญลักษณ์) ===== */
+.ex-wrap{max-width:980px; margin:0 auto;}
+.ex-top{display:flex; justify-content:flex-end; margin-bottom:12px;}
+.ex-wrap .urgent{--c:var(--red); --cb:var(--red-bg);}
+.ex-wrap .warn{--c:var(--amber); --cb:#2E2410;}
+.ex-wrap .watch{--c:var(--blue); --cb:var(--blue-bg);}
+.ex-wrap .ok{--c:var(--green); --cb:var(--green-bg);}
+.ex-banner{display:flex; gap:22px; align-items:center; padding:26px 30px; margin-bottom:20px; border-radius:var(--radius-lg); border:2px solid var(--c); background:var(--cb);}
+.ex-b-ico{font-size:72px; line-height:1;}
+.ex-b-t{font-size:38px; font-weight:800; line-height:1.2; color:var(--c);}
+.ex-b-s{font-size:21px; margin-top:8px; font-weight:600;}
+.ex-b-d{font-size:14px; margin-top:6px; color:var(--text-faint);}
+.ex-hero, .ex-prog{padding:24px 30px; margin-bottom:8px; border-radius:var(--radius-lg); border:1px solid var(--border); background:var(--surface);}
+.ex-hero-l{font-size:22px; font-weight:700; color:var(--text-dim);}
+.ex-hero-v{font-family:var(--mono); font-size:64px; font-weight:800; line-height:1.1; margin:6px 0; color:var(--amber);}
+.ex-hero-v.blue{color:var(--blue);}
+.ex-hero-s{font-size:20px; font-weight:600;}
+.ex-bar{display:flex; height:22px; border-radius:11px; overflow:hidden; background:var(--surface3); margin:16px 0 12px;}
+.ex-bar .a{background:var(--green);} .ex-bar .i{background:var(--red);} .ex-bar .p{background:var(--blue);}
+.ex-legend{display:flex; flex-wrap:wrap; gap:6px 28px; font-size:18px;}
+.ex-h{font-size:26px; font-weight:800; margin:32px 0 14px;}
+.ex-row{display:flex; align-items:center; flex-wrap:wrap; gap:8px 18px; padding:18px 22px; margin-bottom:12px; border-radius:var(--radius); border:1px solid var(--border); border-left:10px solid var(--c); background:var(--surface);}
+.ex-ico{font-size:44px; line-height:1; width:56px; text-align:center;}
+.ex-mid{flex:1; min-width:200px;}
+.ex-lbl{font-size:24px; font-weight:700;}
+.ex-sub{font-size:16px; color:var(--text-dim); margin-top:3px;}
+.ex-right{margin-left:auto; text-align:right;}
+.ex-val{font-family:var(--mono); font-size:36px; font-weight:800; line-height:1.1; color:var(--c);}
+.ex-tag{display:inline-block; margin-top:6px; padding:2px 14px; border-radius:20px; font-size:15px; font-weight:700; color:var(--c); background:var(--cb); border:1px solid var(--c);}
+.ex-act{list-style:none; padding:0;}
+.ex-act li{font-size:22px; font-weight:600; padding:14px 20px; margin-bottom:10px; border-radius:var(--radius); background:var(--surface); border:1px solid var(--border);}
+.ex-note{font-size:13px; color:var(--text-faint); margin-top:26px;}
+@media(max-width:640px){
+  .ex-banner{flex-direction:column; align-items:flex-start; padding:20px;}
+  .ex-b-t{font-size:30px;} .ex-hero-v{font-size:44px;} .ex-h{font-size:22px;}
+  .ex-right{margin-left:0; text-align:left;} .ex-val{font-size:30px;}
+}
+@media print{
+  .ex-wrap{color:#111; --text-dim:#444; --text-faint:#555;}
+  .ex-wrap .urgent{--c:#b3261e; --cb:#fdeceb;} .ex-wrap .warn{--c:#a15c00; --cb:#fff4e0;}
+  .ex-wrap .watch{--c:#1a56b0; --cb:#e8f1ff;} .ex-wrap .ok{--c:#1a7a34; --cb:#e6f7e9;}
+  .ex-banner, .ex-hero, .ex-prog, .ex-row, .ex-act li, .ex-tag, .ex-bar, .ex-bar span{-webkit-print-color-adjust:exact; print-color-adjust:exact; break-inside:avoid; page-break-inside:avoid;}
+  .ex-hero, .ex-prog, .ex-row, .ex-act li{background:#fff !important; border-color:#d0d0d0 !important;}
+  .ex-row{border-left-color:var(--c) !important;}
+  .ex-banner{padding:14px 20px; margin-bottom:12px; gap:16px;} .ex-b-ico{font-size:50px;} .ex-b-t{font-size:28px;} .ex-b-s{font-size:16px;}
+  .ex-hero, .ex-prog{padding:14px 20px;} .ex-hero-l{font-size:17px;} .ex-hero-v{font-size:44px; color:#a15c00;} .ex-hero-v.blue{color:#1a56b0;} .ex-hero-s{font-size:16px;}
+  .ex-bar{height:16px; margin:10px 0 8px; background:#e5e5e5 !important;} .ex-legend{font-size:14px;}
+  .ex-h{font-size:20px; margin:16px 0 8px; break-after:avoid; page-break-after:avoid;}
+  .ex-row{padding:10px 16px; margin-bottom:8px;} .ex-ico{font-size:30px; width:40px;} .ex-lbl{font-size:18px;} .ex-sub{font-size:13px;} .ex-val{font-size:26px;} .ex-tag{font-size:12px; padding:1px 10px;}
+  .ex-act li{font-size:16px; padding:8px 14px; margin-bottom:6px;}
+}
+
+.ex-click{cursor:pointer; transition:transform .15s var(--ease), box-shadow .15s var(--ease);}
+.ex-click:hover{transform:translateY(-2px); box-shadow:var(--shadow-md);}
+.ex-click:focus-visible{outline:3px solid var(--amber); outline-offset:2px;}
+.ex-go{font-size:14px; font-weight:600; color:var(--text-dim); margin-top:6px;}
+.ex-prog .ex-go{display:inline; margin:0 0 0 8px;}
+.mm-cell{font-size:12.5px; min-width:260px;}
+.mm-line{padding:2px 0; line-height:1.45;}
+.mm-pend{color:var(--amber);}
+@media print{ .ex-go{display:none !important;} .mm-cell{font-size:10.5px; min-width:0;} .mm-pend{color:#a15c00;} }
+
+/* พิมพ์: ให้ตารางทุกหน้าพอดีความกว้างกระดาษ ไม่ถูกตัดขอบขวา (เดิม nowrap + overflow ทำให้คอลัมน์ท้ายหายตอนพิมพ์) */
+@media print{
+  .table-wrap{ overflow:visible !important; border-radius:0 !important; }
+  table{ width:100% !important; table-layout:auto !important; font-size:10.5px !important; }
+  thead{ display:table-header-group; }
+  thead th{ position:static !important; white-space:normal !important; padding:5px 6px !important; font-size:9px !important; letter-spacing:0 !important; }
+  tbody td{ white-space:normal !important; padding:5px 6px !important; word-break:break-word; }
+  td.num, th.num{ white-space:nowrap !important; }
+  td.mono{ font-size:10px !important; }
+  .prodname{ max-width:none !important; white-space:normal !important; overflow:visible !important; text-overflow:clip !important; font-size:10.5px !important; }
+  .mm-cell{ min-width:0 !important; }
+  .badge{ white-space:nowrap; }
+}
+
+@media print{
+  .print-header .ph-round{ font-size:16px; font-weight:800; color:#111; margin-top:6px; padding:5px 10px; background:#f2f2f2 !important; border-left:5px solid #a15c00; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .print-header .ph-round span{ font-size:12px; font-weight:500; color:#555; }
+}
 </style>
 </head>
 <body>
@@ -1484,19 +1565,30 @@ function applySorting(items, pageKey, getters){
 }
 
 // สร้างหัวรายงานสำหรับพิมพ์ PDF (แสดงเฉพาะตอนพิมพ์ ผ่าน CSS @media print)
-function printHeader(title){
+function printHeader(title, withRound){
   const h = el('div','print-header');
+  // รายงานที่อิงรอบนับสต็อก: ระบุเดือน/ปี/รหัสรอบ ใต้ชื่อรายงาน
+  const rd0 = withRound && ACTIVE_ROUND ? ROUNDS.find(r=>r.id===ACTIVE_ROUND) : null;
+  const roundLine = rd0 ? `<div class="ph-round">📅 รอบนับสต็อกประจำเดือน ${rd0.monthLabel} ${rd0.year} <span>(รอบ ${rd0.id}${rd0.location?' · '+rd0.location:''})</span></div>` : '';
   const now = new Date();
   const dateStr = now.toLocaleDateString('th-TH', {year:'numeric', month:'long', day:'numeric'});
-  h.innerHTML = `<div class="ph-title">${title}</div><div class="ph-sub">STOCKCOUNT / WMS · ออกรายงานเมื่อ ${dateStr} โดย ${currentUser||'-'}</div>`;
+  h.innerHTML = `<div class="ph-title">${title}</div>${roundLine}<div class="ph-sub">STOCKCOUNT / WMS · ออกรายงานเมื่อ ${dateStr} โดย ${currentUser||'-'}</div>`;
   // เก็บชื่อรายงานไว้ตั้งเป็นชื่อแท็บ (document.title) ก่อนสั่งพิมพ์ — เบราว์เซอร์ใช้ document.title เป็นข้อความหัวกระดาษ
   // ในฟีเจอร์ "Headers and footers" ของตัวเอง (ที่พิมพ์ซ้ำทุกหน้าได้เสถียรกว่าการทำ CSS fixed-position เอง)
-  window.__printTitle = `${title} · ${dateStr}`;
+  window.__printTitle = `${title}${rd0?' · '+rd0.monthLabel+' '+rd0.year:''} · ${dateStr}`;
   return h;
 }
-function printButton(label){
+function printButton(label, orientation){
   const b = el('button','print-btn no-print', '🖨️ '+(label||'พิมพ์ PDF'));
   b.onclick = ()=>{
+    // แนวนอน: ฉีด @page เฉพาะตอนพิมพ์ แล้วถอดออกหลังพิมพ์เสร็จ (ค่าเริ่มต้นยังเป็น A4 แนวตั้งเหมือนเดิม)
+    if(orientation==='landscape'){
+      const st = document.createElement('style');
+      st.textContent = '@page{ size:A4 landscape; margin:12mm; }';
+      document.head.appendChild(st);
+      const rm = ()=>{ st.remove(); window.removeEventListener('afterprint', rm); };
+      window.addEventListener('afterprint', rm);
+    }
     const originalTitle = document.title;
     if(window.__printTitle) document.title = window.__printTitle;
     toast('ในหน้าต่างพิมพ์ กด "เพิ่มเติม/More settings" แล้วเปิด "หัวกระดาษและท้ายกระดาษ/Headers and footers" เพื่อให้ทุกหน้ามีชื่อรายงานและเลขหน้ากำกับ', 'info');
@@ -1619,7 +1711,7 @@ async function renderDashboard(container){
   const pctCounted = total? counted.length/total*100 : 0;
   const pctAccuracy = counted.length? matched.length/counted.length*100 : 0;
 
-  container.appendChild(printHeader(`Dashboard — รอบ ${round.id} · ${round.monthLabel} ${round.year}`));
+  container.appendChild(printHeader(`Dashboard — รอบ ${round.id} · ${round.monthLabel} ${round.year}`, true));
   const dashTitleRow = el('div','section-title',`รอบ ${round.id} · ${round.monthLabel} ${round.year} <span style="margin-left:8px;"></span><div class="line"></div>`);
   container.appendChild(dashTitleRow);
   const dashPrintBtn = printButton('พิมพ์ Dashboard เป็น PDF');
@@ -1707,150 +1799,128 @@ function statusChip(level, emoji, label, detail){
 // ============================================================
 async function renderExecSummary(container){
   const items = filterBase(BASE);
-  // จัดกลุ่มทุกอย่างตาม "รหัสสินค้า (SKU)" ก่อนคำนวณเสมอ — ไม่ยึดตาม Location/LOT
-  // SKU หนึ่งอาจกระจายอยู่หลาย Location/LOT ในข้อมูลดิบ (BASE) แต่หน้านี้จะรวม (SUM) ค่าทั้งหมดของ SKU นั้นเข้าด้วยกันก่อน
-  // แล้วนับ/สรุปเป็น "1 SKU" เสมอ ไม่ใช่นับทีละแถว Location/LOT เหมือนหน้าอื่นๆ ในระบบ
-  const skuMap = new Map();
-  items.forEach(i=>{
-    if(!skuMap.has(i.c)) skuMap.set(i.c, {code:i.c, name:i.n, cat:i.cat, qty:0, value:0, hasActive:false});
-    const g = skuMap.get(i.c);
-    g.qty += (i.qty||0);
-    g.value += (i.sv||0);
-    if(i.active!==false) g.hasActive = true; // ถือว่า SKU ยัง active ถ้ามีอย่างน้อย 1 ตำแหน่ง/LOT ที่ active
-  });
-  const skus = Array.from(skuMap.values()).map(g=> ({...g, active: g.hasActive}));
+  const totalValue = items.reduce((a,i)=>a+(i.sv||0),0);
+  const skuCount = new Set(items.map(i=>i.c)).size;
+  const sum = arr => arr.reduce((a,i)=>a+(i.sv||0),0);
+  const share = v => totalValue ? v/totalValue*100 : 0;
 
-  const totalValue = skus.reduce((a,g)=>a+g.value,0);
-  const sumVal = arr => arr.reduce((a,g)=>a+g.value,0);
-
-  // ความเสี่ยงด้านวันหมดอายุ: นับเป็น "จำนวนแถว LOT/ตำแหน่งที่หมดอายุจริง" (เหมือนหน้า "สินค้าใกล้หมดอายุ")
-  // ไม่ใช่นับแบบรวมเป็น SKU เหมือนส่วนอื่นของหน้านี้ — เพราะ 1 SKU อาจมีหลาย LOT ที่หมดอายุพร้อมกัน ต้องนับแยกทีละ LOT/ตำแหน่ง
-  // และมูลค่าคือมูลค่าเฉพาะของ LOT ที่หมดอายุจริงเท่านั้น ไม่รวมมูลค่า LOT อื่นของ SKU เดียวกันที่ยังไม่หมดอายุ
-  const expiryItems = items.filter(i=>i.et);
-  const expiredRows = expiryItems.filter(i=>i.dte!=null && i.dte<0);
-  const near30Rows = expiryItems.filter(i=>i.dte!=null && i.dte>=0 && i.dte<=30);
-  const near60Rows = expiryItems.filter(i=>i.dte!=null && i.dte>30 && i.dte<=60);
-  const near90Rows = expiryItems.filter(i=>i.dte!=null && i.dte>60 && i.dte<=90);
-  const sumRowVal = arr => arr.reduce((a,i)=>a+i.sv,0);
-
-  // สินค้าไม่เคลื่อนไหว: นับเป็น "จำนวนแถว LOT/ตำแหน่งที่ Active=N จริง" (เหมือนหน้า "สินค้าไม่เคลื่อนไหว") ไม่ใช่รวมเป็น SKU
-  // เดิมนับแบบ SKU (ต้องไม่ active ทุกตำแหน่งของ SKU นั้นถึงจะนับ) ทำให้ SKU ที่มีบางตำแหน่ง active/บางตำแหน่งไม่ active
-  // ถูกตัดออกทั้ง SKU มูลค่าของแถวที่ไม่ active จริงๆ ในนั้นเลยหายไปจากยอดรวม ไม่ตรงกับหน้า "สินค้าไม่เคลื่อนไหว" ที่นับทีละแถว
-  const activeRows = items.filter(i=>i.active!==false);
+  // กติกาการนับคงเดิม: วันหมดอายุ/ไม่เคลื่อนไหว นับเป็นแถว LOT/ตำแหน่ง, ส่วนผลการนับสต็อกนับเป็น SKU
+  const expiryItems = items.filter(i=>i.et && i.dte!=null);
+  const expiredRows = expiryItems.filter(i=>i.dte<0);
+  const near30Rows = expiryItems.filter(i=>i.dte>=0 && i.dte<=30);
+  const near90Rows = expiryItems.filter(i=>i.dte>30 && i.dte<=90);
   const inactiveRows = items.filter(i=>i.active===false);
-  const sumRowVal2 = arr => arr.reduce((a,i)=>a+i.sv,0);
+  const inactiveValue = sum(inactiveRows);
+  const activeValue = totalValue - inactiveValue;
 
-  container.appendChild(printHeader('สรุปรายงานสต็อกสำหรับผู้บริหาร (Executive Summary) — สรุปตามจำนวน SKU'));
-  const titleRow = el('div','section-title','🚦 สรุปสถานะโดยรวม <span class="mini" style="margin-left:6px; text-transform:none; font-weight:400;">สินค้าหมดอายุ/ไม่เคลื่อนไหวนับตามจำนวนแถว LOT/ตำแหน่ง (ค่าอื่นในหน้านี้นับตามจำนวน SKU)</span><div class="line"></div>');
-  container.appendChild(titleRow);
-  titleRow.appendChild(printButton('พิมพ์รายงานผู้บริหารเป็น PDF'));
-
-  // แถวสถานะใหญ่ ✅/⚠️/❌ — ดูปราดเดียวเข้าใจ ไม่ต้องอ่านตัวเลขละเอียด
-  const statusRow = el('div','bucket-row');
-  statusRow.appendChild(statusChip(
-    expiredRows.length===0 ? 'ok' : 'urgent',
-    expiredRows.length===0 ? '✅' : '❌',
-    'สินค้าหมดอายุ',
-    expiredRows.length===0 ? 'ไม่มีรายการหมดอายุ' : `${num(expiredRows.length)} รายการ (${money(sumRowVal(expiredRows))})`
-  ));
-  statusRow.appendChild(statusChip(
-    near30Rows.length===0 ? 'ok' : 'warn',
-    near30Rows.length===0 ? '✅' : '⚠️',
-    'ใกล้หมดอายุ (30 วัน)',
-    near30Rows.length===0 ? 'ไม่มีรายการใกล้หมดอายุ' : `${num(near30Rows.length)} รายการ (${money(sumRowVal(near30Rows))})`
-  ));
-  statusRow.appendChild(statusChip(
-    near60Rows.length===0 ? 'ok' : 'watch',
-    near60Rows.length===0 ? '✅' : '👀',
-    'ใกล้หมดอายุ (60 วัน)',
-    near60Rows.length===0 ? 'ไม่มีรายการใกล้หมดอายุ' : `${num(near60Rows.length)} รายการ (${money(sumRowVal(near60Rows))})`
-  ));
-  statusRow.appendChild(statusChip(
-    near90Rows.length===0 ? 'ok' : 'watch',
-    near90Rows.length===0 ? '✅' : '👀',
-    'ใกล้หมดอายุ (90 วัน)',
-    near90Rows.length===0 ? 'ไม่มีรายการใกล้หมดอายุ' : `${num(near90Rows.length)} รายการ (${money(sumRowVal(near90Rows))})`
-  ));
-  statusRow.appendChild(statusChip(
-    inactiveRows.length===0 ? 'ok' : 'warn',
-    inactiveRows.length===0 ? '✅' : '⚠️',
-    'สินค้าไม่เคลื่อนไหว',
-    inactiveRows.length===0 ? 'ไม่มีรายการ' : `${num(inactiveRows.length)} รายการ (${money(sumRowVal2(inactiveRows))})`
-  ));
-  container.appendChild(statusRow);
-
-  container.appendChild(el('div','section-title','💰 ภาพรวมมูลค่าสต็อกทั้งหมด<div class="line"></div>'));
-  const grid = el('div','kpi-grid');
-  grid.appendChild(kpiCard('💰 มูลค่าสต็อกรวมทั้งหมด', money(totalValue)));
-  grid.appendChild(kpiCard('📦 จำนวน SKU ทั้งหมด', num(skus.length)));
-  grid.appendChild(kpiCard('✅ มูลค่าสินค้า Active', money(sumRowVal2(activeRows)),'','green'));
-  grid.appendChild(kpiCard('❌ มูลค่าสินค้าไม่ Active', money(sumRowVal2(inactiveRows)),'','red'));
-  container.appendChild(grid);
-
-  container.appendChild(el('div','section-title','⏰ ความเสี่ยงด้านวันหมดอายุ (ทุกประเภทยกเว้นบรรจุภัณฑ์) <span class="mini" style="margin-left:6px; text-transform:none; font-weight:400;">นับเป็นจำนวนแถว LOT/ตำแหน่งที่หมดอายุจริง (เหมือนหน้า "สินค้าใกล้หมดอายุ") ไม่ใช่นับรวมเป็น SKU</span><div class="line"></div>'));
-  const gridExp = el('div','kpi-grid');
-  gridExp.appendChild(kpiCard((expiredRows.length===0?'✅':'❌')+' มูลค่ารายการหมดอายุแล้ว', money(sumRowVal(expiredRows)),'','red'));
-  gridExp.appendChild(kpiCard((expiredRows.length===0?'✅':'❌')+' จำนวนรายการหมดอายุแล้ว', num(expiredRows.length),'','red'));
-  gridExp.appendChild(kpiCard((near30Rows.length===0?'✅':'⚠️')+' มูลค่ารายการใกล้หมดอายุ (≤30 วัน)', money(sumRowVal(near30Rows)),'','amber'));
-  gridExp.appendChild(kpiCard((near30Rows.length===0?'✅':'⚠️')+' จำนวนรายการใกล้หมดอายุ (≤30 วัน)', num(near30Rows.length),'','amber'));
-  gridExp.appendChild(kpiCard((near60Rows.length===0?'✅':'👀')+' มูลค่ารายการใกล้หมดอายุ (31-60 วัน)', money(sumRowVal(near60Rows)),'','blue'));
-  gridExp.appendChild(kpiCard((near60Rows.length===0?'✅':'👀')+' จำนวนรายการใกล้หมดอายุ (31-60 วัน)', num(near60Rows.length),'','blue'));
-  gridExp.appendChild(kpiCard((near90Rows.length===0?'✅':'👀')+' มูลค่ารายการใกล้หมดอายุ (61-90 วัน)', money(sumRowVal(near90Rows)),'','blue'));
-  gridExp.appendChild(kpiCard((near90Rows.length===0?'✅':'👀')+' จำนวนรายการใกล้หมดอายุ (61-90 วัน)', num(near90Rows.length),'','blue'));
-  container.appendChild(gridExp);
-
-  container.appendChild(el('div','section-title','📉 สินค้าไม่เคลื่อนไหว (Active = N) <span class="mini" style="margin-left:6px; text-transform:none; font-weight:400;">นับเป็นจำนวนแถว LOT/ตำแหน่งที่ Active=N จริง (เหมือนหน้า "สินค้าไม่เคลื่อนไหว") ไม่ใช่นับรวมเป็น SKU</span><div class="line"></div>'));
-  const gridNM = el('div','kpi-grid');
-  gridNM.appendChild(kpiCard((inactiveRows.length===0?'✅':'⚠️')+' มูลค่ารายการไม่เคลื่อนไหว', money(sumRowVal2(inactiveRows)),'','red'));
-  gridNM.appendChild(kpiCard((inactiveRows.length===0?'✅':'⚠️')+' จำนวนรายการไม่เคลื่อนไหว', num(inactiveRows.length),'','red'));
-  container.appendChild(gridNM);
-
+  // ผลการนับของรอบล่าสุด (รวมเป็น 1 แถวต่อ SKU)
+  let rd = null, round = null;
   if(ACTIVE_ROUND){
-    const round = ROUNDS.find(r=>r.id===ACTIVE_ROUND);
+    round = ROUNDS.find(r=>r.id===ACTIVE_ROUND);
     if(round){
-      const execExceptions = await loadExceptions(ACTIVE_ROUND);
-      const detail = applyExceptionMatches(filterDetail(await loadDetail(ACTIVE_ROUND)), execExceptions);
-
-      // รวมทุกตำแหน่ง/LOT ของรอบนับเข้าเป็น 1 แถวต่อ SKU ก่อนสรุปความคืบหน้า — เช่นเดียวกับส่วนบนของหน้านี้
-      const roundSkuMap = new Map();
+      const exc = await loadExceptions(ACTIVE_ROUND);
+      const detail = applyExceptionMatches(filterDetail(await loadDetail(ACTIVE_ROUND)), exc);
+      const m = new Map();
       detail.forEach(i=>{
-        if(!roundSkuMap.has(i.code)) roundSkuMap.set(i.code, {rows:0, rowsCounted:0, systemQty:0, countQty:0, unitCost:i.unitCost||0});
-        const g = roundSkuMap.get(i.code);
+        if(!m.has(i.code)) m.set(i.code, {rows:0, rowsCounted:0, systemQty:0, countQty:0, unitCost:i.unitCost||0});
+        const g = m.get(i.code);
         g.rows += 1; g.systemQty += (i.systemQty||0);
         if(i.status!=='uncounted'){ g.rowsCounted += 1; g.countQty += (i.effQty||0); }
       });
-      const roundSkus = Array.from(roundSkuMap.values()).map(g=>{
-        const fullyCounted = g.rowsCounted>0 && g.rowsCounted===g.rows;
+      const list = Array.from(m.values()).map(g=>{
+        const full = g.rowsCounted>0 && g.rowsCounted===g.rows;
         const diff = g.countQty - g.systemQty;
-        return {...g, fullyCounted, diff, matched: fullyCounted && diff===0, mismatch: fullyCounted && diff!==0};
+        return {...g, full, diff, matched: full && diff===0, mismatch: full && diff!==0};
       });
-      const totalSKU = roundSkus.length;
-      const skuDone = roundSkus.filter(g=>g.fullyCounted).length;
-      const skuPartial = roundSkus.filter(g=>g.rowsCounted>0 && !g.fullyCounted).length;
-      const skuNotStarted = roundSkus.filter(g=>g.rowsCounted===0).length;
-      const skuMatched = roundSkus.filter(g=>g.matched).length;
-      const skuMismatchList = roundSkus.filter(g=>g.mismatch);
-      const pctSkuDone = totalSKU? skuDone/totalSKU*100 : 0;
-      const pctSkuAccuracy = skuDone? skuMatched/skuDone*100 : 0;
-      const mismatchValue = skuMismatchList.reduce((a,g)=>a+Math.abs(g.diff*g.unitCost),0);
-      const accGood = pctSkuAccuracy>=95, accWarn = pctSkuAccuracy>=85 && pctSkuAccuracy<95;
-      const accEmoji = accGood?'✅':(accWarn?'⚠️':'❌');
-      const countGood = pctSkuDone>=100;
-
-      container.appendChild(el('div','section-title',`📊 ความคืบหน้ารอบนับล่าสุด: ${round.id} · ${round.monthLabel} ${round.year} <span class="mini" style="margin-left:6px; text-transform:none; font-weight:400;">นับตามจำนวน SKU</span><div class="line"></div>`));
-      const gridRound = el('div','kpi-grid');
-      gridRound.appendChild(kpiCard('จำนวน SKU ในรอบนี้', num(totalSKU)));
-      gridRound.appendChild(kpiCard((countGood?'✅':'⏳')+' % SKU นับครบทุกตำแหน่งแล้ว', `${pct(pctSkuDone)}`,'','blue'));
-      gridRound.appendChild(kpiCard(accEmoji+' % SKU ยอดตรง (จากที่นับครบ)', pct(pctSkuAccuracy),'','green'));
-      gridRound.appendChild(kpiCard((skuPartial===0?'✅':'⚠️')+' SKU นับบางส่วน', num(skuPartial),'','amber'));
-      gridRound.appendChild(kpiCard((skuNotStarted===0?'✅':'👀')+' SKU ยังไม่เริ่มนับ', num(skuNotStarted),'','gray'));
-      gridRound.appendChild(kpiCard((skuMismatchList.length===0?'✅':'❌')+' SKU ยอดไม่ตรง (นับครบแล้ว)', num(skuMismatchList.length),'','red'));
-      gridRound.appendChild(kpiCard((skuMismatchList.length===0?'✅':'❌')+' มูลค่าผลต่างรวม', money(mismatchValue),'','red'));
-      container.appendChild(gridRound);
+      const total = list.length, done = list.filter(g=>g.full).length;
+      const partial = list.filter(g=>g.rowsCounted>0 && !g.full).length;
+      const notStarted = list.filter(g=>g.rowsCounted===0).length;
+      const matched = list.filter(g=>g.matched).length;
+      const mis = list.filter(g=>g.mismatch);
+      rd = {total, done, partial, notStarted, pending: partial+notStarted, matched,
+        mismatchN: mis.length, mismatchVal: mis.reduce((a,g)=>a+Math.abs(g.diff*g.unitCost),0),
+        pctDone: total? done/total*100 : 0, pctAcc: done? matched/done*100 : 0};
     }
-  } else {
-    container.appendChild(el('div','mini','ยังไม่มีรอบนับสต็อกที่ใช้งานอยู่ — ข้อมูลความคืบหน้าการนับจะแสดงเมื่อมีรอบนับ'));
   }
+
+  // ---- สรุปภาพรวม (ไฟจราจร) ----
+  const level = expiredRows.length>0 ? 'urgent' : ((near30Rows.length>0 || (rd && rd.mismatchN>0)) ? 'warn' : 'ok');
+  const V = {urgent:['🚨','ต้องเร่งจัดการ'], warn:['⚠️','ต้องเฝ้าระวัง'], ok:['✅','สถานะปกติ']}[level];
+  const parts = [];
+  if(expiredRows.length) parts.push(`หมดอายุแล้ว ${num(expiredRows.length)} รายการ (${money(sum(expiredRows))})`);
+  if(near30Rows.length) parts.push(`ใกล้หมดอายุ 30 วัน ${num(near30Rows.length)} รายการ (${money(sum(near30Rows))})`);
+  if(rd && rd.mismatchN) parts.push(`ยอดนับไม่ตรง ${num(rd.mismatchN)} SKU`);
+  const dateStr = new Date().toLocaleDateString('th-TH',{year:'numeric',month:'long',day:'numeric'});
+
+  const wrap = el('div','ex-wrap');
+  container.appendChild(printHeader('สรุปรายงานสต็อกสำหรับผู้บริหาร (Executive Summary)', true));
+  const top = el('div','ex-top no-print'); top.appendChild(printButton('พิมพ์เป็น PDF')); wrap.appendChild(top);
+
+  wrap.appendChild(el('div','ex-banner '+level,
+    `<div class="ex-b-ico">${V[0]}</div><div><div class="ex-b-t">ภาพรวม: ${V[1]}</div>
+     <div class="ex-b-s">${parts.length? parts.join(' · ') : 'ไม่พบประเด็นเร่งด่วน'}</div>
+     <div class="ex-b-d">ข้อมูล ณ วันที่ ${dateStr}</div></div>`));
+
+  // ---- มูลค่ารวม ----
+  const aPct = share(activeValue), iPct = totalValue ? 100-aPct : 0;
+  wrap.appendChild(el('div','ex-hero',
+    `<div class="ex-hero-l">💰 มูลค่าสต็อกรวม</div><div class="ex-hero-v">${money(totalValue)}</div>
+     <div class="ex-hero-s">📦 ${num(skuCount)} SKU</div>
+     <div class="ex-bar"><span class="a" style="width:${aPct}%"></span><span class="i" style="width:${iPct}%"></span></div>
+     <div class="ex-legend"><span>✅ ใช้งานอยู่ <b>${money(activeValue)}</b> (${pct(aPct)})</span><span>📉 ไม่เคลื่อนไหว <b>${money(inactiveValue)}</b> (${pct(iPct)})</span></div>`));
+
+  // คลิกแถวเพื่อไปดูรายการจริงตามที่สรุป (แล้วสั่งพิมพ์ PDF แนบได้จากหน้านั้น) — มีปุ่ม "กลับหน้าสรุป" ให้
+  const goto = (tab, pre)=>()=>{ if(pre) pre(); state.tab = tab; state.from = 'exec'; render(); window.scrollTo(0,0); };
+  const row = (lv, emoji, label, sub, val, tag, go)=>{
+    const r = el('div','ex-row '+lv+(go?' ex-click':''),
+      `<div class="ex-ico">${emoji}</div><div class="ex-mid"><div class="ex-lbl">${label}</div><div class="ex-sub">${sub}</div></div>
+       <div class="ex-right"><div class="ex-val">${val}</div><div class="ex-tag">${tag}</div>${go?'<div class="ex-go no-print">ดูรายการ / พิมพ์แนบ ›</div>':''}</div>`);
+    if(go){ r.tabIndex = 0; r.onclick = go; r.onkeydown = e=>{ if(e.key==='Enter') go(); }; }
+    return r;
+  };
+  const riskRow = (arr, lv, emoji, label, tag, go)=> arr.length===0
+    ? row('ok','✅',label,'ไม่มีรายการ','฿0','ปกติ')
+    : row(lv, emoji, label, `${num(arr.length)} รายการ · ${pct(share(sum(arr)))} ของมูลค่าสต็อก`, money(sum(arr)), tag, go);
+
+  // ---- ประเด็นที่ต้องดูแล ----
+  wrap.appendChild(el('div','ex-h','🚦 ประเด็นที่ต้องดูแล'));
+  wrap.appendChild(riskRow(expiredRows,'urgent','❌','หมดอายุแล้ว','เร่งด่วน', goto('expiry',()=>{expiryLevelFilter='expired';})));
+  wrap.appendChild(riskRow(near30Rows,'warn','⚠️','ใกล้หมดอายุ ภายใน 30 วัน','ระวัง', goto('expiry',()=>{expiryLevelFilter='n30';})));
+  wrap.appendChild(riskRow(near90Rows,'watch','👀','ใกล้หมดอายุ 31–90 วัน','เฝ้าดู', goto('expiry',()=>{expiryLevelFilter='n90';})));
+  wrap.appendChild(riskRow(inactiveRows,'warn','📉','สินค้าไม่เคลื่อนไหว','ทบทวน', goto('nonmoving')));
+
+  // ---- ผลการนับสต็อก ----
+  if(rd){
+    wrap.appendChild(el('div','ex-h',`📋 ผลการนับสต็อก · ${round.id} (${round.monthLabel} ${round.year})`));
+    const prog = el('div','ex-prog ex-click',
+      `<div class="ex-hero-l">นับเสร็จแล้ว</div><div class="ex-hero-v blue">${pct(rd.pctDone)}</div>
+       <div class="ex-bar"><span class="p" style="width:${Math.min(100,rd.pctDone)}%"></span></div>
+       <div class="ex-hero-s">${num(rd.done)} จาก ${num(rd.total)} SKU <span class="ex-go no-print">· ดูรายการทุก SKU / พิมพ์แนบ ›</span></div>`);
+    prog.tabIndex = 0; prog.onclick = goto('byCode',()=>{byCodeFilter=null;});
+    wrap.appendChild(prog);
+    const accLv = rd.done===0 ? 'watch' : (rd.pctAcc>=95 ? 'ok' : (rd.pctAcc>=85 ? 'warn' : 'urgent'));
+    wrap.appendChild(row(accLv, {ok:'✅',warn:'⚠️',urgent:'❌',watch:'⏳'}[accLv], 'ความแม่นยำของยอดนับ', 'SKU ที่ยอดตรงกับระบบ จากที่นับครบแล้ว',
+      rd.done? pct(rd.pctAcc) : '-', {ok:'ดี',warn:'พอใช้',urgent:'ต่ำ',watch:'รอผล'}[accLv], (rd.done && rd.mismatchN) ? goto('byCode',()=>{byCodeFilter='mismatch';}) : null));
+    wrap.appendChild(rd.mismatchN===0
+      ? row('ok','✅','ยอดไม่ตรง','ไม่มี SKU ที่ยอดไม่ตรง','0 SKU','ปกติ')
+      : row('urgent','❌','ยอดไม่ตรง', `มูลค่าผลต่างรวม ${money(rd.mismatchVal)} · ดู LOT/Location ที่ไม่ตรง`, `${num(rd.mismatchN)} SKU`, 'ตรวจสอบ', goto('byCode',()=>{byCodeFilter='mismatch';})));
+    wrap.appendChild(rd.pending===0
+      ? row('ok','✅','นับครบทุก SKU','ไม่มีรายการค้างนับ','0 SKU','เรียบร้อย')
+      : row('watch','⏳','ยังนับไม่ครบ', `นับบางส่วน ${num(rd.partial)} · ยังไม่เริ่ม ${num(rd.notStarted)}`, `${num(rd.pending)} SKU`, 'รอดำเนินการ', goto('byCode',()=>{byCodeFilter='pending';})));
+  }
+
+  // ---- สิ่งที่ต้องดำเนินการ ----
+  const acts = [];
+  if(expiredRows.length) acts.push(`จัดการสินค้าหมดอายุ ${num(expiredRows.length)} รายการ (${money(sum(expiredRows))})`);
+  if(near30Rows.length) acts.push(`เร่งระบายสินค้าที่จะหมดอายุใน 30 วัน ${num(near30Rows.length)} รายการ (${money(sum(near30Rows))})`);
+  if(rd && rd.mismatchN) acts.push(`ตรวจสอบสาเหตุ SKU ยอดไม่ตรง ${num(rd.mismatchN)} SKU`);
+  if(rd && rd.pending) acts.push(`นับต่อให้ครบอีก ${num(rd.pending)} SKU`);
+  if(inactiveRows.length) acts.push(`ทบทวนสินค้าไม่เคลื่อนไหว ${num(inactiveRows.length)} รายการ (${money(inactiveValue)})`);
+  wrap.appendChild(el('div','ex-h','👉 สิ่งที่ต้องดำเนินการ'));
+  wrap.appendChild(el('ul','ex-act', acts.length ? acts.map(a=>`<li>👉 ${a}</li>`).join('') : '<li>✅ ไม่มีรายการที่ต้องดำเนินการ</li>'));
+
+  wrap.appendChild(el('div','ex-note','หมายเหตุ: วันหมดอายุและสินค้าไม่เคลื่อนไหวนับเป็นรายการ LOT/ตำแหน่ง · ผลการนับสต็อกนับเป็นจำนวน SKU · ไม่รวมบรรจุภัณฑ์ในส่วนวันหมดอายุ'));
+  container.appendChild(wrap);
 }
 
 function renderValue(container){
@@ -1934,7 +2004,7 @@ let expiryLevelFilter = null; // null = ทั้งหมด, หรือ 'exp
 function renderExpiry(container){
   // ทุกประเภทที่มีวันหมดอายุ (LOT = วันหมดอายุ) ยกเว้น "บรรจุภัณฑ์" ที่ไม่ต้องสนใจ LOT/วันหมดอายุ
   const items = filterBase(BASE).filter(i=>i.et);
-  const rangeLabels = {expired:'หมดอายุแล้ว', d7:'ภายใน 7 วัน', d30:'ภายใน 30 วัน', d60:'ภายใน 60 วัน', d90:'ภายใน 90 วัน'};
+  const rangeLabels = {expired:'หมดอายุแล้ว', d7:'ภายใน 7 วัน', d30:'ภายใน 30 วัน', d60:'ภายใน 60 วัน', d90:'ภายใน 90 วัน', n30:'ใกล้หมดอายุ 0–30 วัน (รวมทุกช่วง)', n90:'ใกล้หมดอายุ 31–90 วัน (รวมทุกช่วง)'};
   const printTitleSuffix = expiryLevelFilter ? ` — เฉพาะช่วง "${rangeLabels[expiryLevelFilter]}"` : ' — ทุกช่วง';
   container.appendChild(printHeader('รายงานสินค้าใกล้หมดอายุ (Expiry Monitoring)'+printTitleSuffix));
   const expTitleRow = el('div','section-title','Expiry Monitoring <span style="color:var(--text-faint); text-transform:none; font-weight:400;">— ทุกประเภทที่มีวันหมดอายุ (ไม่รวมบรรจุภัณฑ์) · คลิกที่การ์ดเพื่อกรองระดับ</span><div class="line"></div>');
@@ -1945,7 +2015,7 @@ function renderExpiry(container){
   const printOptWrap = el('div','no-print'); printOptWrap.style.cssText='display:inline-flex; align-items:center; gap:8px; margin-left:10px;';
   const printOptLabel = el('span','mini','🖨️ ช่วงที่จะพิมพ์:');
   const printRangeSel = document.createElement('select'); printRangeSel.className='reason-select';
-  [['','ทั้งหมด'],['expired','หมดอายุแล้ว'],['d7','ภายใน 7 วัน'],['d30','ภายใน 30 วัน'],['d60','ภายใน 60 วัน'],['d90','ภายใน 90 วัน']]
+  [['','ทั้งหมด'],['expired','หมดอายุแล้ว'],['d7','ภายใน 7 วัน'],['d30','ภายใน 30 วัน'],['d60','ภายใน 60 วัน'],['d90','ภายใน 90 วัน'],['n30','0–30 วัน (รวม)'],['n90','31–90 วัน (รวม)']]
     .forEach(([val,lbl])=>{ const o=document.createElement('option'); o.value=val; o.textContent=lbl; if((expiryLevelFilter||'')===val) o.selected=true; printRangeSel.appendChild(o); });
   printRangeSel.onchange = ()=>{ expiryLevelFilter = printRangeSel.value || null; render(); };
   printOptWrap.appendChild(printOptLabel); printOptWrap.appendChild(printRangeSel);
@@ -1971,7 +2041,7 @@ function renderExpiry(container){
   }
   // ระดับความเร่งด่วน (urgent/warn/watch) แปลงเป็นค่าลำดับตัวเลขไว้ล่วงหน้า เพื่อให้คอลัมน์ "ระดับ" กดเรียงลำดับได้เหมือนคอลัมน์อื่น
   const levelRank = i => i.dte<0 ? 0 : (i.dte<=7 ? 1 : (i.dte<=30 ? 2 : (i.dte<=60 ? 3 : 4)));
-  let all = expiryLevelFilter ? buckets[expiryLevelFilter] : [...buckets.expired,...buckets.d7,...buckets.d30,...buckets.d60,...buckets.d90];
+  let all = expiryLevelFilter ? (expiryLevelFilter==='n30' ? [...buckets.d7,...buckets.d30] : expiryLevelFilter==='n90' ? [...buckets.d60,...buckets.d90] : buckets[expiryLevelFilter]) : [...buckets.expired,...buckets.d7,...buckets.d30,...buckets.d60,...buckets.d90];
   all = applySorting(all, 'expiry', {c:i=>i.c,n:i=>i.n,exp:i=>i.exp||'',dte:i=>i.dte,loc:i=>i.loc,qty:i=>i.qty,u:i=>i.u,sv:i=>i.sv,lvl:levelRank});
   if(!getSort('expiry').key) all = all.slice().sort((a,b)=>a.dte-b.dte);
   container.appendChild(el('div','section-title','รายละเอียด <span class="mini" style="text-transform:none; font-weight:400;">คลิกหัวตารางเพื่อเรียงลำดับ</span><div class="line"></div>'));
@@ -2855,7 +2925,7 @@ async function renderVariance(container){
   const short = mismatched.filter(i=>i.effDiff<0), over = mismatched.filter(i=>i.effDiff>0);
   const matched = counted.filter(i=>i.effStatus==='matched');
 
-  container.appendChild(printHeader(`รายงานวิเคราะห์ผลต่าง (Stock Variance) — ${round ? round.id : ''}`));
+  container.appendChild(printHeader(`รายงานวิเคราะห์ผลต่าง (Stock Variance) — ${round ? round.id : ''}`, true));
   const varTitleRow = el('div','section-title','Stock Variance<div class="line"></div>');
   container.appendChild(varTitleRow);
   varTitleRow.appendChild(printButton('พิมพ์รายงานวิเคราะห์ผลต่างเป็น PDF'));
@@ -2884,6 +2954,20 @@ async function renderVariance(container){
 // ต่างจากหน้า "ตรวจสอบ & อนุมัติ" / "วิเคราะห์ผลต่าง" ตรงที่หน้าเหล่านั้นแสดงทีละแถว (ตำแหน่ง/LOT)
 // และแสดงเฉพาะรายการที่นับแล้ว — หน้านี้รวมทุกแถวของรหัสเดียวกันเป็น 1 แถว และแสดง "รหัสทั้งหมด" แม้ยังไม่ได้นับเลยก็ตาม
 // เพื่อให้เห็นภาพรวมว่าแต่ละรหัสสินค้า จำนวนรวมในระบบเทียบกับจำนวนที่นับได้จริงต่างกันแค่ไหน และนับไปแล้วกี่ตำแหน่ง/LOต จากทั้งหมด
+// รายละเอียด LOT + Location ที่ไม่ตรง (หรือยังไม่ได้นับ) ของแต่ละ SKU — แสดงเป็นบรรทัดย่อยในตารางเปรียบเทียบตามรหัส
+function lotLocDetail(g){
+  const bad = g.items.filter(i=> i.effStatus==='mismatch' || i.effStatus==='uncounted');
+  if(bad.length===0) return '<span class="mini">—</span>';
+  const lines = bad.slice(0,6).map(i=>{
+    const lot = fmtLot(i);
+    if(i.effStatus==='uncounted') return `<div class="mm-line">LOT <b>${lot}</b> · 📍 ${i.loc} · <span class="mm-pend">⏳ ยังไม่ได้นับ</span> (ระบบ ${num(i.systemQty)})</div>`;
+    const d = i.effDiff||0, cls = d>0?'pos':'neg';
+    return `<div class="mm-line">LOT <b>${lot}</b> · 📍 ${i.loc} · ระบบ ${num(i.systemQty)} → นับ ${num(i.effQty)} <b class="${cls}">(${d>0?'+':''}${num(d)})</b>${i.isNewFound?' · 🆕 พบใหม่':''}</div>`;
+  });
+  if(bad.length>6) lines.push(`<div class="mm-line mini">+ อีก ${bad.length-6} ตำแหน่ง/LOT</div>`);
+  return lines.join('');
+}
+let byCodeFilter = null; // null | 'mismatch' | 'pending'
 async function renderByCode(container){
   if(!ACTIVE_ROUND){ container.appendChild(emptyState('ยังไม่มีรอบนับ','')); return; }
   const round = ROUNDS.find(r=>r.id===ACTIVE_ROUND);
@@ -2902,9 +2986,10 @@ async function renderByCode(container){
   const byCode = new Map();
   detail.forEach(i=>{
     if(!byCode.has(i.code)){
-      byCode.set(i.code, {code:i.code, name:i.name, cat:i.cat, unit:i.unit, systemQty:0, countQty:0, rows:0, rowsCounted:0, unitCost:i.unitCost||0});
+      byCode.set(i.code, {code:i.code, name:i.name, cat:i.cat, unit:i.unit, systemQty:0, countQty:0, rows:0, rowsCounted:0, unitCost:i.unitCost||0, items:[]});
     }
     const g = byCode.get(i.code);
+    g.items.push(i);
     g.systemQty += (i.systemQty||0);
     g.rows += 1;
     if(i.status!=='uncounted'){
@@ -2927,10 +3012,12 @@ async function renderByCode(container){
   const notStarted = rowsArr.filter(g=>g.status==='uncounted');
   const mismatchCodes = doneCodes.filter(g=>g.diff!==0);
 
-  container.appendChild(printHeader(`รายงานเปรียบเทียบตามรหัสสินค้า (SKU Comparison) — ${round.id}`));
+  const bcSuffix = byCodeFilter==='mismatch' ? ' — เฉพาะ SKU ยอดไม่ตรง' : (byCodeFilter==='pending' ? ' — เฉพาะ SKU ที่ยังนับไม่ครบ' : '');
+  container.appendChild(printHeader(`รายงานเปรียบเทียบตามรหัสสินค้า (SKU Comparison) — ${round.id}`+bcSuffix, true));
   const byCodeTitleRow = el('div','section-title',`เปรียบเทียบตามรหัสสินค้า — ${round.id}<div class="line"></div>`);
   container.appendChild(byCodeTitleRow);
-  byCodeTitleRow.appendChild(printButton('พิมพ์รายงานเปรียบเทียบตามรหัสเป็น PDF'));
+  byCodeTitleRow.appendChild(printButton('พิมพ์ PDF แนวตั้ง'));
+  byCodeTitleRow.appendChild(printButton('พิมพ์ PDF แนวนอน','landscape'));
   const grid = el('div','kpi-grid');
   grid.appendChild(kpiCard('รหัสสินค้าทั้งหมด', num(totalCodes)));
   grid.appendChild(kpiCard('นับครบทุกตำแหน่งแล้ว', num(doneCodes.length),'','green'));
@@ -2939,6 +3026,11 @@ async function renderByCode(container){
   grid.appendChild(kpiCard('นับครบแล้วแต่ยอดไม่ตรง', num(mismatchCodes.length),'','red'));
   container.appendChild(grid);
 
+  if(byCodeFilter){
+    const clr = el('button','print-btn no-print','✕ ล้างตัวกรอง ('+(byCodeFilter==='mismatch'?'เฉพาะ SKU ยอดไม่ตรง':'เฉพาะ SKU ที่ยังนับไม่ครบ')+')');
+    clr.style.marginTop='12px'; clr.onclick = ()=>{ byCodeFilter=null; render(); };
+    container.appendChild(clr);
+  }
   const searchRow = el('div',''); searchRow.style.cssText='display:flex; gap:8px; margin:12px 0;';
   const searchInp = document.createElement('input');
   searchInp.type='text'; searchInp.placeholder='ค้นหารหัสสินค้าหรือชื่อ...'; searchInp.className='reason-edit-input'; searchInp.style.maxWidth='320px';
@@ -2946,7 +3038,7 @@ async function renderByCode(container){
   container.appendChild(searchRow);
 
   const wrap = el('div','table-wrap'); const t = el('table');
-  t.innerHTML = `<thead><tr>${sortableTh('Product','code','byCode')}${sortableTh('ชื่อสินค้า','name','byCode')}${sortableTh('ประเภท','cat','byCode')}${sortableTh('ตำแหน่ง/LOT','rows','byCode',true)}${sortableTh('System Qty รวม','systemQty','byCode',true)}${sortableTh('Count Qty รวม','countQty','byCode',true)}${sortableTh('Diff','diff','byCode',true)}${sortableTh('สถานะ','status','byCode')}</tr></thead>`;
+  t.innerHTML = `<thead><tr>${sortableTh('Product','code','byCode')}${sortableTh('ชื่อสินค้า','name','byCode')}${sortableTh('ประเภท','cat','byCode')}${sortableTh('ตำแหน่ง/LOT','rows','byCode',true)}${sortableTh('System Qty รวม','systemQty','byCode',true)}${sortableTh('Count Qty รวม','countQty','byCode',true)}${sortableTh('Diff','diff','byCode',true)}${sortableTh('สถานะ','status','byCode')}<th>LOT / Location ที่ไม่ตรง</th></tr></thead>`;
   wrap.appendChild(t); container.appendChild(wrap);
   const footerNote = el('div','footer-note',''); footerNote.style.display='none';
   container.appendChild(footerNote);
@@ -2958,6 +3050,8 @@ async function renderByCode(container){
     const q = searchInp.value.trim().toLowerCase();
     let list = rowsArr;
     if(q) list = list.filter(g=> g.code.toLowerCase().includes(q) || (g.name||'').toLowerCase().includes(q));
+    if(byCodeFilter==='mismatch') list = list.filter(g=>g.status==='mismatch');
+    else if(byCodeFilter==='pending') list = list.filter(g=>g.status==='partial' || g.status==='uncounted');
     const sorted = applySorting(list, 'byCode', {code:g=>g.code,name:g=>g.name,cat:g=>g.cat||'',rows:g=>g.rows,systemQty:g=>g.systemQty,countQty:g=>g.countQty,diff:g=>g.diff,status:g=>statusRank[g.status]});
     const finalSorted = getSort('byCode').key ? sorted : list.slice().sort((a,b)=>Math.abs(b.diff)-Math.abs(a.diff));
     const tb = el('tbody');
@@ -2971,6 +3065,7 @@ async function renderByCode(container){
         <td class="num mono">${g.rowsCounted>0?num(g.countQty):'-'}${progressNote}</td>
         <td class="num mono ${g.fullyCounted?diffClass:''}">${g.fullyCounted ? (g.diff>0?'+':'')+num(g.diff) : '-'}</td><td></td>`;
       tr.children[7].appendChild(statusBadge(g.status));
+      tr.appendChild(el('td','mm-cell', lotLocDetail(g)));
       tb.appendChild(tr);
     });
     t.querySelector('tbody')?.remove();
@@ -3584,7 +3679,7 @@ function renderNav(){
     el2.appendChild(el('div','nav-group-label',g.group));
     g.items.forEach(it=>{
       const d = el('div','nav-item'+(state.tab===it.id?' active':''), `<span class="dot"></span><span>${it.label}</span>`);
-      d.onclick = ()=>{ state.tab = it.id; closeDrawer(); render(); };
+      d.onclick = ()=>{ state.tab = it.id; state.from = null; closeDrawer(); render(); };
       el2.appendChild(d);
     });
   });
@@ -3610,6 +3705,12 @@ async function render(){
   content.innerHTML = '';
   const section = el('div','section active');
   content.appendChild(section);
+  if(state.from==='exec' && state.tab!=='exec'){
+    const back = el('button','print-btn no-print','← กลับหน้าสรุปรายงานผู้บริหาร');
+    back.style.marginBottom='16px';
+    back.onclick = ()=>{ state.tab='exec'; state.from=null; render(); window.scrollTo(0,0); };
+    section.appendChild(back);
+  }
   const fn = {dashboard:renderDashboard, value:renderValue, expiry:renderExpiry, nonmoving:renderNonMoving,
     counts:renderCounts, mobile:renderMobile, review:renderReview, variance:renderVariance, byCode:renderByCode, audit:renderAudit,
     import:renderImport, export:renderExport, exec:renderExecSummary}[state.tab];
