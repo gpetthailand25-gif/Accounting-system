@@ -1509,10 +1509,10 @@ const NAV = [
 ];
 const TITLES = {
   dashboard: ['Dashboard', 'ภาพรวมความคืบหน้าการนับสต็อกสิ้นเดือน — ข้อมูลจริงจาก storage'],
-  value: ['มูลค่าสต็อก', 'สรุปมูลค่าสต็อกทั้งหมด'],
-  exec: ['สรุปรายงานผู้บริหาร', 'ภาพรวมสำหรับผู้บริหาร — พิมพ์เป็น PDF ได้'],
-  expiry: ['สินค้าใกล้หมดอายุ / หมดอายุ', 'ทุกประเภทยกเว้นบรรจุภัณฑ์'],
-  nonmoving: ['สินค้าไม่เคลื่อนไหว', 'อิงจากวันที่เคลื่อนไหวล่าสุดในไฟล์ต้นทาง'],
+  value: ['มูลค่าสต็อก', 'สรุปมูลค่าสต็อกตามผลนับ'],
+  exec: ['สรุปรายงานผู้บริหาร', 'ภาพรวมตามผลนับสต็อก — พิมพ์เป็น PDF ได้'],
+  expiry: ['สินค้าใกล้หมดอายุ / หมดอายุ', 'เฉพาะวัตถุดิบ (ประเภทอื่นไม่มีวันหมดอายุ)'],
+  nonmoving: ['สินค้าไม่เคลื่อนไหว', 'สินค้า Active = N ที่มียอดตามผลนับ'],
   counts: ['รอบการนับสต็อก', 'สร้างรอบนับใหม่และติดตามสถานะ — บันทึกจริง'],
   mobile: ['หน้านับสต็อกสำหรับพนักงาน', 'บันทึกจำนวนที่นับได้จริง พร้อมยอดคงเหลือในระบบ'],
   review: ['ตรวจสอบผลการนับ', 'เทียบยอดนับกับยอดระบบ ก่อนอนุมัติ'],
@@ -1798,14 +1798,14 @@ function statusChip(level, emoji, label, detail){
 // TAB: EXEC SUMMARY — สรุปรายงานสำหรับผู้บริหาร (พิมพ์ PDF ได้)
 // ============================================================
 async function renderExecSummary(container){
-  const items = filterBase(BASE);
+  const items = filterBase(await countedItems());
   const totalValue = items.reduce((a,i)=>a+(i.sv||0),0);
   const skuCount = new Set(items.map(i=>i.c)).size;
   const sum = arr => arr.reduce((a,i)=>a+(i.sv||0),0);
   const share = v => totalValue ? v/totalValue*100 : 0;
 
   // กติกาการนับคงเดิม: วันหมดอายุ/ไม่เคลื่อนไหว นับเป็นแถว LOT/ตำแหน่ง, ส่วนผลการนับสต็อกนับเป็น SKU
-  const expiryItems = items.filter(i=>i.et && i.dte!=null);
+  const expiryItems = items.filter(i=>i.et && i.cat==='วัตถุดิบ' && i.dte!=null);
   const expiredRows = expiryItems.filter(i=>i.dte<0);
   const near30Rows = expiryItems.filter(i=>i.dte>=0 && i.dte<=30);
   const near90Rows = expiryItems.filter(i=>i.dte>30 && i.dte<=90);
@@ -1854,7 +1854,7 @@ async function renderExecSummary(container){
 
   const wrap = el('div','ex-wrap');
   container.appendChild(printHeader('สรุปรายงานสต็อกสำหรับผู้บริหาร (Executive Summary)', true));
-  const top = el('div','ex-top no-print'); top.appendChild(printButton('พิมพ์เป็น PDF')); wrap.appendChild(top);
+  const top = el('div','ex-top no-print'); top.appendChild(printButton('พิมพ์เป็น PDF')); wrap.appendChild(top); wrap.appendChild(srcNote());
 
   wrap.appendChild(el('div','ex-banner '+level,
     `<div class="ex-b-ico">${V[0]}</div><div><div class="ex-b-t">ภาพรวม: ${V[1]}</div>
@@ -1919,15 +1919,41 @@ async function renderExecSummary(container){
   wrap.appendChild(el('div','ex-h','👉 สิ่งที่ต้องดำเนินการ'));
   wrap.appendChild(el('ul','ex-act', acts.length ? acts.map(a=>`<li>👉 ${a}</li>`).join('') : '<li>✅ ไม่มีรายการที่ต้องดำเนินการ</li>'));
 
-  wrap.appendChild(el('div','ex-note','หมายเหตุ: วันหมดอายุและสินค้าไม่เคลื่อนไหวนับเป็นรายการ LOT/ตำแหน่ง · ผลการนับสต็อกนับเป็นจำนวน SKU · ไม่รวมบรรจุภัณฑ์ในส่วนวันหมดอายุ'));
+  wrap.appendChild(el('div','ex-note','หมายเหตุ: วันหมดอายุและสินค้าไม่เคลื่อนไหวนับเป็นรายการ LOT/ตำแหน่ง · ผลการนับสต็อกนับเป็นจำนวน SKU · วันหมดอายุนับเฉพาะวัตถุดิบ ประเภทอื่นถือเหมือนบรรจุภัณฑ์ (ไม่มีวันหมดอายุ)'));
   container.appendChild(wrap);
 }
 
-function renderValue(container){
-  const items = filterBase(BASE);
+// ---- ข้อมูลตามผลนับสต็อก: รวมยอดที่เจอผิดตำแหน่ง/ผิด LOT (effQty) แล้วแปลงเป็นรูปแบบเดียวกับ BASE ----
+// รายการที่ยังไม่ได้นับไม่ถูกรวมในมูลค่า ถ้ายังไม่มีรอบนับหรือยังไม่มีรายการที่นับแล้ว จะใช้ยอดในระบบ (BASE) แทน
+let COUNT_SRC = {fallback:true, round:null, counted:0, total:0};
+async function countedItems(){
+  COUNT_SRC = {fallback:true, round:null, counted:0, total:0};
+  if(!ACTIVE_ROUND) return BASE;
+  const exc = await loadExceptions(ACTIVE_ROUND);
+  const det = applyExceptionMatches(await loadDetail(ACTIVE_ROUND), exc);
+  const bm = new Map(); BASE.forEach(b=>{ if(!bm.has(b.c)) bm.set(b.c,b); });
+  const out = det.filter(d=>d.status!=='uncounted' && d.effQty!=null).map(d=>{
+    const b = bm.get(d.code)||{}; const uc = d.unitCost || b.uc || 0;
+    const et = (d.cat||b.cat)==='วัตถุดิบ' && !!d.et && !!d.exp;
+    return {c:d.code, n:d.name, cat:d.cat||b.cat||'', u:d.unit||b.u||'', loc:d.loc, exp:d.exp||null, et, dte: et ? daysBetweenISO(d.exp) : null,
+      lotRaw:d.lotRaw||'', qty:d.effQty, uc, sv:d.effQty*uc, active:b.active!==false, lmd:b.lmd||'-', lmt:b.lmt||''};
+  });
+  if(!out.length) return BASE;
+  COUNT_SRC = {fallback:false, round:ACTIVE_ROUND, counted:out.length, total:det.length};
+  return out;
+}
+function srcNote(){
+  const c = COUNT_SRC;
+  return el('div','mini', c.fallback
+    ? 'ยังไม่มีผลนับ จึงแสดงจากยอดในระบบ (Stock Balance)'
+    : `ข้อมูลจากผลนับสต็อกรอบ ${c.round} · นับแล้ว ${num(c.counted)} จาก ${num(c.total)} รายการ (รวมยอดที่เจอผิดตำแหน่ง/ผิด LOT) · รายการที่ยังไม่นับไม่รวมในมูลค่า`);
+}
+async function renderValue(container){
+  const items = filterBase(await countedItems());
+  container.appendChild(srcNote());
   const total = items.reduce((a,i)=>a+i.sv,0);
   container.appendChild(printHeader('รายงานมูลค่าสต็อก (Stock Valuation Report)'));
-  const valueTitleRow = el('div','section-title','สรุปมูลค่าสต็อก (ยอด Stock Balance ปัจจุบัน)<div class="line"></div>');
+  const valueTitleRow = el('div','section-title','สรุปมูลค่าสต็อก (ตามผลนับสต็อก)<div class="line"></div>');
   container.appendChild(valueTitleRow);
   valueTitleRow.appendChild(printButton('พิมพ์มูลค่าสต็อกเป็น PDF'));
   const grid = el('div','kpi-grid');
@@ -2001,13 +2027,14 @@ function renderValue(container){
 
 let expiryLevelFilter = null; // null = ทั้งหมด, หรือ 'expired'|'d7'|'d30'|'d60'|'d90'
 
-function renderExpiry(container){
-  // ทุกประเภทที่มีวันหมดอายุ (LOT = วันหมดอายุ) ยกเว้น "บรรจุภัณฑ์" ที่ไม่ต้องสนใจ LOT/วันหมดอายุ
-  const items = filterBase(BASE).filter(i=>i.et);
+async function renderExpiry(container){
+  // ทุกประเภทที่มีวันหมดอายุ (LOT = วันหมดอายุ) เฉพาะ "วัตถุดิบ" ส่วนประเภทอื่นไม่ต้องสนใจ LOT/วันหมดอายุ
+  const items = filterBase(await countedItems()).filter(i=>i.et && i.cat==='วัตถุดิบ');
+  container.appendChild(srcNote());
   const rangeLabels = {expired:'หมดอายุแล้ว', d7:'ภายใน 7 วัน', d30:'ภายใน 30 วัน', d60:'ภายใน 60 วัน', d90:'ภายใน 90 วัน', n30:'ใกล้หมดอายุ 0–30 วัน (รวมทุกช่วง)', n90:'ใกล้หมดอายุ 31–90 วัน (รวมทุกช่วง)'};
   const printTitleSuffix = expiryLevelFilter ? ` — เฉพาะช่วง "${rangeLabels[expiryLevelFilter]}"` : ' — ทุกช่วง';
   container.appendChild(printHeader('รายงานสินค้าใกล้หมดอายุ (Expiry Monitoring)'+printTitleSuffix));
-  const expTitleRow = el('div','section-title','Expiry Monitoring <span style="color:var(--text-faint); text-transform:none; font-weight:400;">— ทุกประเภทที่มีวันหมดอายุ (ไม่รวมบรรจุภัณฑ์) · คลิกที่การ์ดเพื่อกรองระดับ</span><div class="line"></div>');
+  const expTitleRow = el('div','section-title','Expiry Monitoring <span style="color:var(--text-faint); text-transform:none; font-weight:400;">— เฉพาะวัตถุดิบที่มีวันหมดอายุ · คลิกที่การ์ดเพื่อกรองระดับ</span><div class="line"></div>');
   container.appendChild(expTitleRow);
 
   // ตัวเลือก "ช่วงที่จะพิมพ์" — ใช้ตัวกรอง expiryLevelFilter เดียวกับการคลิกการ์ด (การ์ด/ดรอปดาวน์นี้ sync กันเสมอ)
@@ -2063,8 +2090,9 @@ function renderExpiry(container){
 
 // สินค้าไม่เคลื่อนไหว: อิงจากคอลัมน์ Active (N) ในไฟล์นำเข้า ไม่ใช้วันที่เคลื่อนไหวล่าสุด (dsm)
 // เพราะมีการ "ปรับปรุง" ยอดสต็อกอยู่ตลอด ทำให้วันที่ถูกอัปเดตใหม่แม้สินค้าจะไม่ได้ขาย/เคลื่อนไหวจริง
-function renderNonMoving(container){
-  const items = filterBase(BASE);
+async function renderNonMoving(container){
+  const items = filterBase(await countedItems());
+  container.appendChild(srcNote());
   const inactive = items.filter(i=>i.active===false).sort((a,b)=>b.sv-a.sv);
   container.appendChild(printHeader('รายงานสินค้าไม่เคลื่อนไหว (Non-Moving Report)'));
   const nmTitleRow = el('div','section-title','สินค้าไม่เคลื่อนไหว (Active = N)<div class="line"></div>');
@@ -3182,7 +3210,7 @@ function rowsToItems(rows){
     const expDt = parseThaiDateJS(r['Lot']);
     const lmDt = parseThaiDateJS(r['Date']);
     const cat = (r['Product type']||'').trim();
-    const et = cat !== 'บรรจุภัณฑ์' && !!expDt;
+    const et = cat === 'วัตถุดิบ' && !!expDt; // เฉพาะวัตถุดิบที่มีวันหมดอายุ ประเภทอื่นถือเหมือนบรรจุภัณฑ์
     const dte = et && expDt ? Math.round((expDt - today)/86400000) : null;
     const dsm = lmDt ? Math.round((today - lmDt)/86400000) : null;
     const sv = r['Residual value']!==undefined && r['Residual value']!=='' ? parseNumJS(r['Residual value']) : qty*uc;
@@ -3193,10 +3221,10 @@ function rowsToItems(rows){
     // (et ใช้เฉพาะเป็น flag แจ้งเตือนวันหมดอายุของวัตถุดิบเท่านั้น) เดิมโค้ดใช้ exp (=null เสมอถ้าไม่ใช่วัตถุดิบ)
     // เป็น key ทำให้ทุก LOT ของสินค้าที่ไม่ใช่วัตถุดิบในโลเคชันเดียวกันถูกยุบรวมเหลือแถวเดียว ข้อมูลจึงหายไปตอนนำเข้า
     // ยกเว้น "บรรจุภัณฑ์" — ไม่ต้องยึด LOT เป็น key เลย ให้ยึดแค่รหัส+โลเคชันแล้วรวมยอดเข้าด้วยกัน (lotKey ว่าง)
-    const lotKey = cat === 'บรรจุภัณฑ์' ? '' : (expDt ? isoDate(expDt) : (r['Lot']!=null ? String(r['Lot']).trim() : ''));
+    const lotKey = cat !== 'วัตถุดิบ' ? '' : (expDt ? isoDate(expDt) : (r['Lot']!=null ? String(r['Lot']).trim() : ''));
     // lotRaw = รหัส LOT แบบข้อความดิบไว้ "แสดงผล" ในรายงาน (เช่น LOT ที่เป็นรหัสข้อความ ไม่ใช่วันที่)
     // ไม่ตั้งให้บรรจุภัณฑ์เพราะยอดถูกรวมข้าม LOT แล้ว จึงไม่มี LOT เดียวที่เป็นตัวแทนได้ถูกต้อง
-    const lotRaw = cat === 'บรรจุภัณฑ์' ? '' : (r['Lot']!=null ? String(r['Lot']).trim() : '');
+    const lotRaw = cat !== 'วัตถุดิบ' ? '' : (r['Lot']!=null ? String(r['Lot']).trim() : '');
     items.push({
       c: pk.code, n: pk.name, cat: cat, u: (r['Unit']||'').trim(), loc: (r['Location']||'').trim(),
       exp: et ? isoDate(expDt) : null, et, dte, lotKey, lotRaw,
@@ -3543,7 +3571,7 @@ function reportVariance(){
   return {headers, rows, title:`Variance Report — ${ACTIVE_ROUND||''}`};
 }
 function reportExpiry(){
-  const items = filterBase(BASE).filter(i=>i.et && i.dte!=null).sort((a,b)=>a.dte-b.dte);
+  const items = filterBase(BASE).filter(i=>i.et && i.cat==='วัตถุดิบ' && i.dte!=null).sort((a,b)=>a.dte-b.dte);
   const headers = ['ลำดับ','Product Code','ชื่อสินค้า','LOT/วันหมดอายุ','เหลือ (วัน)','Location','จำนวน','หน่วย','มูลค่า'];
   const rows = items.map((i,idx)=>[idx+1,i.c,i.n,fmtDateTH(i.exp),i.dte,i.loc,i.qty,i.u,Math.round(i.sv)]);
   return {headers, rows, title:'Expiry Report'};
