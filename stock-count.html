@@ -1069,7 +1069,7 @@ async function init(){
   BASE = await sGet('seed_v1', true);
   if(!BASE){
     BASE = SEED.map(i=>({...i}));
-    await sSet('seed_v1', BASE, true);
+    if(BASE.length) await sSet('seed_v1', BASE, true); // ห้ามบันทึกค่าว่างทับข้อมูลจริง เช่นตอนอ่านข้อมูลไม่สำเร็จ
   }
   SEED_META = await sGet('seed_meta', true);
   if(!SEED_META){
@@ -3809,11 +3809,78 @@ async function applyBaseEdit(old, v, reason){
   return true;
 }
 
+// ---------------- อัปเดตยอดรอบนับจากข้อมูลตั้งต้นล่าสุด ----------------
+// จับคู่แถวด้วย รหัส+Location+LOT(+วันหมดอายุ) เฉพาะที่จับคู่ได้แถวเดียว — ไม่แตะแถวที่มีรายงานผิดปกติ ไม่เพิ่ม/ลบแถว
+function planRoundSync(det, base, exc){
+  const plan = {changes:[], unmatched:[], flagged:0, added:0};
+  const used = new Set(), pair = new Map();
+  [d=>[d.code,d.loc,d.lotRaw||'',d.exp||''], d=>[d.code,d.loc,d.lotRaw||'']].forEach(keyOf=>{
+    const group = (list, code)=>{ const m = new Map(); list.forEach(x=>{ const k = JSON.stringify(keyOf(code(x))); m.set(k,[...(m.get(k)||[]),x]); }); return m; };
+    const ds = group(det.filter(d=>!pair.has(d)), d=>d);
+    const bs = group(base.filter(b=>!used.has(b)), b=>({...b, code:b.c}));
+    ds.forEach((d,k)=>{ const b = bs.get(k); if(d.length===1 && b && b.length===1){ pair.set(d[0],b[0]); used.add(b[0]); } });
+  });
+  det.forEach(d=>{
+    if(exc.some(e=>e.code===d.code && e.origLoc===d.loc && e.origExp===d.exp)){ plan.flagged++; return; }
+    const b = pair.get(d);
+    if(!b){ plan.unmatched.push(d); return; }
+    const next = {name:b.n, unit:b.u, exp:b.exp||null, et:!!b.et, dte:b.et&&b.exp?daysBetweenISO(b.exp):null, systemQty:b.qty, stockValue:b.sv};
+    if(['name','unit','exp','systemQty','stockValue'].some(f=>(d[f]??null)!==(next[f]??null))) plan.changes.push({row:d, next});
+  });
+  const codes = new Set(det.map(d=>d.code+'|'+d.loc));
+  plan.added = base.filter(b=>!used.has(b) && !codes.has(b.c+'|'+b.loc)).length;
+  return plan;
+}
+function applyRoundSync(det, base, exc){
+  const plan = planRoundSync(det, base, exc);
+  plan.changes.forEach(({row,next})=>{
+    Object.assign(row, next);
+    if(row.finalQty!=null){ row.diff = row.finalQty - row.systemQty; row.status = row.diff===0 ? 'matched' : 'mismatch'; }
+  });
+  return plan;
+}
+function renderRoundSync(container){
+  const panel = el('div','footer-note'); panel.style.cssText = 'margin:0 0 14px;';
+  ROUNDS.filter(r=>!isRoundLocked(r.id)).forEach(r=>{
+    const btn = el('button','btn','อัปเดตยอดรอบ '+r.id+' จากข้อมูลตั้งต้นล่าสุด'), out = el('div');
+    btn.onclick = async ()=>{
+      out.textContent = 'กำลังตรวจ...';
+      const fresh = await sGet('seed_v1', true);
+      if(!fresh || !fresh.length){ out.textContent = 'ไม่มีข้อมูลตั้งต้น จึงไม่อัปเดต'; return; }
+      BASE = fresh;
+      const det = await loadDetail(r.id), exc = await loadExceptions(r.id);
+      const plan = planRoundSync(det, BASE, exc);
+      out.innerHTML = '';
+      const line = t => out.appendChild(el('div')).textContent = t;
+      line(`จะเปลี่ยน ${plan.changes.length} แถว · จับคู่ไม่ได้ (คงค่าเดิม) ${plan.unmatched.length} · มีรายงานผิดปกติ (คงค่าเดิม) ${plan.flagged} · มีในข้อมูลตั้งต้นแต่ไม่อยู่ในรอบ (ไม่เพิ่ม) ${plan.added}`);
+      plan.changes.forEach(({row,next})=>line(`${row.code} ${row.name} (${row.loc}): ยอด ${row.systemQty} → ${next.systemQty}, EXP ${row.exp||'-'} → ${next.exp||'-'}`));
+      plan.unmatched.forEach(d=>line(`จับคู่ไม่ได้: ${d.code} ${d.name} (${d.loc}) LOT ${d.lotRaw||'-'}`));
+      if(!plan.changes.length) return;
+      const ok = el('button','btn btn-primary',`ยืนยันอัปเดต ${plan.changes.length} แถว`);
+      ok.onclick = async ()=>{
+        if(!BASE_EDITORS.includes(currentUser)) return;
+        ok.disabled = true;
+        if(!await sSet(`round_backup:${r.id}:${Date.now()}`, det, true)){ toast('สำรองข้อมูลไม่สำเร็จ จึงยังไม่อัปเดต','error'); ok.disabled = false; return; }
+        let n = 0;
+        const merged = await mutateDocAtomic('round_detail:'+r.id, latest=>{ const list = latest||[]; n = applyRoundSync(list, BASE, exc).changes.length; return list; });
+        if(merged==null){ ok.disabled = false; return; }
+        DETAIL_CACHE[r.id] = merged;
+        await logAudit('อัปเดตยอดรอบ '+r.id+' จากข้อมูลตั้งต้น', '-', n+' แถว');
+        out.textContent = `อัปเดตแล้ว ${n} แถว`;
+      };
+      out.appendChild(ok);
+    };
+    panel.append(btn, out);
+  });
+  if(panel.childNodes.length) container.appendChild(panel);
+}
+
 function renderEditBase(container){
   if(!BASE_EDITORS.includes(currentUser)){ container.appendChild(el('div','footer-note','คุณไม่มีสิทธิ์แก้ไขข้อมูลตั้งต้น')); return; }
   const search = el('input'); search.placeholder = 'ค้นหารหัส ชื่อ LOT หรือ Location'; search.value = editQuery;
   search.style.cssText = 'width:100%;padding:10px 12px;margin-bottom:12px;';
   const form = el('div'), wrap = el('div','table-wrap');
+  renderRoundSync(container);
   container.append(search, form, wrap);
   const openForm = item => {
     form.innerHTML = '';
@@ -3844,6 +3911,10 @@ function renderEditBase(container){
     const q = editQuery.toLowerCase();
     const rows = (BASE||[]).filter(i=>[i.c,i.n,i.lotRaw,i.exp,i.loc].join(' ').toLowerCase().includes(q));
     wrap.innerHTML = '';
+    if(!rows.length){
+      wrap.appendChild(el('div','footer-note', (BASE||[]).length ? 'ไม่พบรายการที่ค้นหา' : 'ไม่มีข้อมูลตั้งต้นในระบบ (0 รายการ) — ลองโหลดหน้าใหม่ ถ้ายังว่างให้นำเข้าไฟล์ที่เมนู "นำเข้าข้อมูล"'));
+      return;
+    }
     const table = el('table', null, '<thead><tr><th>รหัส</th><th>ชื่อสินค้า</th><th>LOT / EXP</th><th>Location</th><th class="num">จำนวน</th><th></th></tr></thead>');
     const body = el('tbody');
     rows.slice(0,50).forEach(item=>{
