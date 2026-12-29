@@ -808,7 +808,51 @@ td.mono{font-family:var(--mono); font-size:12px;}
   .print-header .ph-round{ font-size:16px; font-weight:800; color:#111; margin-top:6px; padding:5px 10px; background:#f2f2f2 !important; border-left:5px solid #a15c00; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   .print-header .ph-round span{ font-size:12px; font-weight:500; color:#555; }
 }
+
+/* ===== ธีมสว่าง สะอาดตา (เฉพาะหน้าจอ ไม่กระทบการพิมพ์) — ลบบล็อกนี้เพื่อกลับเป็นธีมเดิม ===== */
+@media screen{
+:root{--bg:#F5F7F8;--surface:#FFF;--surface2:#F0F3F5;--surface3:#E6EFEF;--border:#DCE2E6;--border-soft:#E9EDF0;
+ --text:#17242D;--text-dim:#4A5963;--text-faint:#6B7983;--accent:#0F6B68;--amber:#A65F00;--amber-soft:#C27A12;--amber-dim:#E8C98F;
+ --green:#18753A;--green-bg:#E8F5EC;--red:#B8262C;--red-bg:#FCEDEE;--blue:#1D5FBF;--blue-bg:#EAF2FD;--gray-bg:#EEF1F3;
+ --shadow-sm:none;--shadow-md:0 2px 8px rgba(23,36,45,.08);
+ --sans:'IBM Plex Sans Thai','Noto Sans Thai',sans-serif;--mono:'IBM Plex Sans Thai','Noto Sans Thai',sans-serif;}
+body{background:var(--bg);font-size:15px;line-height:1.6;font-variant-numeric:tabular-nums;}
+::selection{background:#BFE0DE;color:var(--text);}
+.hazard{height:3px;background:var(--accent);}
+.topbar{background:rgba(255,255,255,.96);}
+.brand .mark{background:var(--accent);color:#fff;}
+.nav-group-label,.filter label,.section-title,thead th{text-transform:none;letter-spacing:0;}
+.nav-group-label{font-size:12px;}
+.nav-item{font-size:14px;}
+.nav-item.active{color:var(--accent);}
+.nav-item.active::before,.nav-item.active .dot{background:var(--accent);box-shadow:none;}
+.filter label{font-size:12px;}
+.section-title{font-size:15px;color:var(--text);}
+table{font-size:13.5px;background:var(--surface);}
+thead th{font-size:12.5px;background:var(--surface2);color:var(--text-dim);}
+tbody tr:hover{background:#F4F9F9;}
+td.mono{font-size:13px;}
+.kpi:hover,.bucket:hover,.btn:hover{transform:none;}
+.kpi .label,.bucket .lbl{font-size:13px;color:var(--text-dim);}
+.kpi.accent-amber{border-color:var(--amber-dim);}
+.kpi-bar-fill{background:var(--accent);}
+.btn-primary,.print-btn,.save-btn,.count-item .save-row .save-btn,.login-card button,.kp-done{background:var(--accent);border-color:var(--accent);color:#fff;}
+.filter select:focus{outline-color:var(--accent);}
+.badge-green{color:var(--green);}
+.badge-red,.btn-danger,.exc-del-btn,.exc-reported-box,.exc-reported-box b{color:var(--red);}
+.badge-blue{color:var(--blue);}
+.badge-amber{background:#FFF1DA;}
+.btn-danger,.exc-del-btn,.exc-reported-box,.bucket.urgent{border-color:#F0C4C6;}
+.bucket.warn,.identity-bar .rid-pill,.mode-card.selected,.confirm-box,.exc-toggle:hover,.phone-bar .loc{background:#FFF6E6;}
+.bucket.watch{border-color:#C6D9F5;}
+.bucket.ok{border-color:#BFE0C9;}
+.count-toolbar input{background:#fff;border:2px solid var(--accent);color:var(--text);}
+.count-toolbar input::placeholder{color:var(--text-faint);}
+.footer-note{border-style:solid;background:var(--surface);}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
 </head>
 <body>
 <div class="back-bar" style="max-width:1040px;margin:0 auto;padding:14px 16px 0;"><a href="index.html" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:#5B9DFF;font-size:13px;font-weight:600;">← กลับหน้าหลัก</a></div>
@@ -1511,10 +1555,11 @@ const NAV = [
   {group:'รอบนับสต็อก', items:[
     {id:'counts', label:'รอบการนับ'}, {id:'mobile', label:'หน้านับสต็อก (มือถือ)'},
     {id:'review', label:'ตรวจสอบ & อนุมัติ'}, {id:'variance', label:'วิเคราะห์ผลต่าง'}, {id:'byCode', label:'เปรียบเทียบตามรหัสสินค้า'}]},
-  {group:'ข้อมูล', items:[{id:'import', label:'นำเข้าข้อมูล'},{id:'export', label:'ส่งออกรายงาน'}]},
+  {group:'ข้อมูล', items:[{id:'import', label:'นำเข้าข้อมูล'},{id:'export', label:'ส่งออกรายงาน'}, {id:'editbase', label:'แก้ไขข้อมูลตั้งต้น'}]},
   {group:'ระบบ', items:[{id:'audit', label:'Audit Trail'}]},
 ];
 const TITLES = {
+  editbase: ['แก้ไขข้อมูลตั้งต้น', 'มีผลกับข้อมูลหลักและรอบนับที่ยังไม่ปิด'],
   dashboard: ['Dashboard', 'ภาพรวมความคืบหน้าการนับสต็อกสิ้นเดือน — ข้อมูลจริงจาก storage'],
   value: ['มูลค่าสต็อก', 'สรุปมูลค่าสต็อกตามผลนับ'],
   exec: ['สรุปรายงานผู้บริหาร', 'ภาพรวมตามผลนับสต็อก — พิมพ์เป็น PDF ได้'],
@@ -1628,6 +1673,11 @@ function renderIdentityBar(){
 
 function statusLabel(s){ return {draft:'Draft', counting:'Counting', review:'Waiting for Review', approved:'Approved', closed:'Closed'}[s]||s; }
 // รอบที่ถูกล็อกแล้ว (approved/closed) ห้ามแก้ไขข้อมูลการนับ/เหตุผล/รายงานผิดปกติใดๆ อีก เพื่อรักษาความถูกต้องของข้อมูลหลังอนุมัติ
+// รายชื่อ Location สำหรับ dropdown: รวมจากข้อมูลตั้งต้นและรอบนับที่โหลดอยู่ ตัดค่าว่างออก
+function locationList(){
+  const all = [...(BASE||[]), ...Object.values(DETAIL_CACHE).flatMap(d=>d||[])];
+  return [...new Set(all.map(i=>String(i.loc||'').trim()).filter(Boolean))].sort();
+}
 function isRoundLocked(roundId){
   const round = ROUNDS.find(r=>r.id===roundId);
   return round && (round.status==='approved' || round.status==='closed');
@@ -2299,7 +2349,7 @@ async function renderMobile(container){
   uniqCodes.forEach((i,code)=>{ const o=document.createElement('option'); o.value=code; o.label=i.n; niCodeListEl.appendChild(o); });
   const niLocSel = newItemForm.querySelector('.ni-loc');
   noWheelChange(newItemForm.querySelector('.ni-qty'));
-  [...new Set(BASE.map(i=>i.loc))].sort().forEach(l=>{ const o=document.createElement('option'); o.value=l; o.textContent=l; niLocSel.appendChild(o); });
+  locationList().forEach(l=>{ const o=document.createElement('option'); o.value=l; o.textContent=l; niLocSel.appendChild(o); });
   const niCodeInp = newItemForm.querySelector('.ni-code');
   const niNameWrap = newItemForm.querySelector('#niNamePreviewWrap');
   const niNamePreview = newItemForm.querySelector('.ni-name-preview');
@@ -2540,7 +2590,7 @@ async function renderMobile(container){
           </div>
           <div class="exc-field loc-field">
             <label>Location ที่เจอจริง</label>
-            <select class="exc-loc"></select>
+            <select class="exc-loc"><option value="">— เลือก Location —</option></select>
           </div>
           <div class="exc-field lot-field" style="display:none;">
             <label>วันหมดอายุที่เจอจริง (LOT)</label>
@@ -2622,7 +2672,7 @@ async function renderMobile(container){
       const excForm = card.querySelector('.exc-form');
       excToggle.onclick = ()=>{ excForm.style.display = excForm.style.display==='none' ? 'flex' : 'none'; };
       const locSel = card.querySelector('.exc-loc');
-      [...new Set(BASE.map(i=>i.loc))].sort().forEach(l=>{ const o=document.createElement('option'); o.value=l; o.textContent=l; locSel.appendChild(o); });
+      locationList().forEach(l=>{ const o=document.createElement('option'); o.value=l; o.textContent=l; locSel.appendChild(o); });
       const locField = card.querySelector('.loc-field');
       const lotField = card.querySelector('.lot-field');
       noWheelChange(card.querySelector('.exc-qty'));
@@ -2735,7 +2785,7 @@ async function renderReview(container){
     et2.innerHTML = `<thead><tr>${sortableTh('ประเภท','type','exceptions')}${sortableTh('Product','code','exceptions')}${sortableTh('ชื่อสินค้า','name','exceptions')}<th>ตำแหน่ง/LOT เดิม</th>${sortableTh('ที่เจอจริง','foundLoc','exceptions')}${sortableTh('จำนวน','foundQty','exceptions',true)}<th>แจ้งโดย</th>${sortableTh('สถานะ','status','exceptions')}<th>การดำเนินการ</th></tr></thead>`;
     wireSortableHeaders(et2, render);
     const etb = el('tbody');
-    const allLocs = [...new Set(BASE.map(i=>i.loc))].sort();
+    const allLocs = locationList();
     // เรียงตามคอลัมน์ที่เลือก (ค่าเริ่มต้น Product) — ถ้าค่าเท่ากันเรียงต่อด้วยรหัส, ตำแหน่ง, วันหมดอายุ
     const _sk = getSort('exceptions'), _cmp=(x,y)=>String(x??'').localeCompare(String(y??''),undefined,{numeric:true,sensitivity:'base'});
     exceptions.slice().sort((a,b)=>{
@@ -3706,6 +3756,109 @@ async function renderExport(container){
   container.appendChild(el('div','footer-note','<b>หมายเหตุ:</b> ทุกรายงานมีคอลัมน์ "ลำดับ" (เลขที่แถว) ให้อัตโนมัติ · ปุ่ม "PDF แนวตั้ง/แนวนอน" จะเปิดหน้าต่างใหม่พร้อมเปิดกล่องพิมพ์ของเบราว์เซอร์ให้อัตโนมัติ ตั้งขนาดกระดาษเป็น A4 ตามแนวที่เลือก — เลือกปลายทางเป็น "Save as PDF" เพื่อบันทึกเป็นไฟล์ PDF (วิธีนี้แสดงผลภาษาไทยได้ถูกต้อง 100% ต่างจากการสร้าง PDF ตรงๆ ที่มักมีปัญหาฟอนต์ภาษาไทย)'));
 }
 
+// ---------------- แก้ไขข้อมูลตั้งต้น ----------------
+const BASE_EDITORS = ['ดาว']; // ชื่อผู้มีสิทธิ์แก้ (ตรงกับชื่อใน EMPLOYEES)
+let editQuery = '';
+
+async function applyBaseEdit(old, v, reason){
+  if(!BASE_EDITORS.includes(currentUser)) return false;
+  const same = i => i.c===old.c && i.loc===old.loc && i.exp===old.exp && (i.lotRaw||'')===(old.lotRaw||'') && i.qty===old.qty;
+  const next = {...old, n:v.n, u:v.u, loc:v.loc, qty:v.qty, lotRaw:v.lotRaw, exp:v.exp, et:!!v.exp,
+    dte:v.exp?daysBetweenISO(v.exp):null, sv:old.uc ? v.qty*old.uc : old.sv};
+  if(old.cat==='วัตถุดิบ') next.lotKey = v.exp || v.lotRaw;
+  const key = i => i.c+'|'+(i.lotKey||'')+'|'+i.loc;
+  let problem = 'ไม่พบรายการเดิม (อาจมีคนแก้ไปแล้ว) กรุณาโหลดหน้าใหม่';
+  const merged = await mutateDocAtomic('seed_v1', latest=>{
+    const list = latest || BASE || [];
+    const idx = list.findIndex(same);
+    if(idx<0) return list;
+    if(list.some((i,n)=>n!==idx && key(i)===key(next))){ problem = 'มีรายการรหัส + LOT + Location นี้อยู่แล้ว'; return list; }
+    list[idx] = next; problem = null;
+    return list;
+  });
+  if(merged==null) return false;
+  BASE = merged;
+  if(problem){ toast(problem,'error'); return false; }
+
+  // อัปเดตรอบนับที่ยังไม่ปิด
+  const failed = [];
+  for(const r of ROUNDS.filter(r=>!isRoundLocked(r.id))){
+    const det = await mutateDocAtomic('round_detail:'+r.id, latest=>{
+      const list = latest || [];
+      const d = list.find(x=> x.code===old.c && x.loc===old.loc && x.exp===old.exp && (x.lotRaw||'')===(old.lotRaw||'') && x.systemQty===old.qty);
+      if(d){
+        Object.assign(d, {name:next.n, unit:next.u, loc:next.loc, exp:next.exp, et:next.et, dte:next.dte, lotRaw:next.lotRaw, systemQty:next.qty, stockValue:next.sv});
+        if(d.finalQty!=null){ d.diff = d.finalQty - d.systemQty; d.status = d.diff===0 ? 'matched' : 'mismatch'; }
+      }
+      return list;
+    });
+    if(det==null){ failed.push(r.id); continue; }
+    DETAIL_CACHE[r.id] = det;
+    // ย้ายรายงานผิดปกติที่ผูกกับแถวเดิมให้ตามแถวใหม่
+    const exc = await mutateDocAtomic('exceptions:'+r.id, latest=>{
+      const list = latest || [];
+      list.forEach(e=>{ if(e.code===old.c && e.origLoc===old.loc && e.origExp===old.exp){ e.origLoc = next.loc; e.origExp = next.exp; } });
+      return list;
+    });
+    if(exc==null) failed.push(r.id); else EXC_CACHE[r.id] = exc;
+  }
+  const show = i => `${i.n} | ${i.u} | ${i.loc} | LOT ${i.lotRaw||'-'} | EXP ${i.exp||'-'} | จำนวน ${i.qty}`;
+  await logAudit(`แก้ไขข้อมูลตั้งต้น ${old.c} (เหตุผล: ${reason})`, show(old), show(next));
+  if(failed.length) toast('แก้ข้อมูลตั้งต้นแล้ว แต่อัปเดตรอบนับไม่สำเร็จ: '+failed.join(', '),'error');
+  else toast('แก้ไขข้อมูลตั้งต้นแล้ว','success');
+  return true;
+}
+
+function renderEditBase(container){
+  if(!BASE_EDITORS.includes(currentUser)){ container.appendChild(el('div','footer-note','คุณไม่มีสิทธิ์แก้ไขข้อมูลตั้งต้น')); return; }
+  const search = el('input'); search.placeholder = 'ค้นหารหัส ชื่อ LOT หรือ Location'; search.value = editQuery;
+  search.style.cssText = 'width:100%;padding:10px 12px;margin-bottom:12px;';
+  const form = el('div'), wrap = el('div','table-wrap');
+  container.append(search, form, wrap);
+  const openForm = item => {
+    form.innerHTML = '';
+    const box = el('div','footer-note'); box.style.cssText = 'margin:0 0 14px;';
+    box.appendChild(el('b')).textContent = 'กำลังแก้ ' + item.c;
+    const inputs = {};
+    [['n','ชื่อสินค้า','text'],['u','หน่วย','text'],['loc','Location','text'],['lotRaw','LOT','text'],['exp','วันหมดอายุ','date'],['qty','จำนวน','number'],['reason','เหตุผลที่แก้ (บังคับ)','text']].forEach(([k,label,type])=>{
+      const row = el('label', null, label); row.style.cssText = 'display:block;margin-top:8px;';
+      const inp = el('input'); inp.type = type; if(type==='number') inp.step = 'any';
+      inp.value = item[k]==null ? '' : item[k]; inp.style.cssText = 'display:block;width:100%;padding:8px;';
+      row.appendChild(inp); box.appendChild(row); inputs[k] = inp;
+    });
+    const save = el('button','btn btn-primary','บันทึกการแก้ไข'), cancel = el('button','btn','ยกเลิก');
+    save.style.margin = '12px 8px 0 0';
+    cancel.onclick = ()=>{ form.innerHTML=''; };
+    save.onclick = async ()=>{
+      const t = k => inputs[k].value.trim();
+      const qty = Number(t('qty')), reason = t('reason');
+      if(!t('n') || !t('loc') || t('qty')==='' || !(qty>=0) || !reason){ toast('กรอกชื่อ, Location, จำนวน และเหตุผลให้ครบ','error'); return; }
+      save.disabled = true;
+      const ok = await applyBaseEdit(item, {n:t('n'), u:t('u'), loc:t('loc'), lotRaw:t('lotRaw'), exp:t('exp')||null, qty}, reason);
+      if(ok) render(); else save.disabled = false;
+    };
+    box.append(save, cancel); form.appendChild(box);
+    box.scrollIntoView({block:'start'});
+  };
+  const draw = ()=>{
+    const q = editQuery.toLowerCase();
+    const rows = (BASE||[]).filter(i=>[i.c,i.n,i.lotRaw,i.exp,i.loc].join(' ').toLowerCase().includes(q));
+    wrap.innerHTML = '';
+    const table = el('table', null, '<thead><tr><th>รหัส</th><th>ชื่อสินค้า</th><th>LOT / EXP</th><th>Location</th><th class="num">จำนวน</th><th></th></tr></thead>');
+    const body = el('tbody');
+    rows.slice(0,50).forEach(item=>{
+      const tr = el('tr');
+      [item.c, item.n, item.lotRaw||item.exp||'-', item.loc, num(item.qty)+' '+item.u].forEach((val,n)=>{ const td = el('td', n===4?'num':null); td.textContent = val; tr.appendChild(td); });
+      const b = el('button','btn','แก้ไข'); b.onclick = ()=>openForm(item);
+      tr.appendChild(el('td')).appendChild(b); body.appendChild(tr);
+    });
+    table.appendChild(body); wrap.appendChild(table);
+    if(rows.length>50) wrap.appendChild(el('div','mini',`แสดง 50 จาก ${rows.length} รายการ — พิมพ์ค้นหาเพื่อให้แคบลง`));
+  };
+  search.oninput = ()=>{ editQuery = search.value; draw(); };
+  draw();
+}
+
 // ============================================================
 // ROUTER
 // ============================================================
@@ -3713,7 +3866,7 @@ function renderNav(){
   const el2 = document.getElementById('nav'); el2.innerHTML='';
   NAV.forEach(g=>{
     el2.appendChild(el('div','nav-group-label',g.group));
-    g.items.forEach(it=>{
+    g.items.filter(it=>it.id!=='editbase' || BASE_EDITORS.includes(currentUser)).forEach(it=>{
       const d = el('div','nav-item'+(state.tab===it.id?' active':''), `<span class="dot"></span><span>${it.label}</span>`);
       d.onclick = ()=>{ state.tab = it.id; state.from = null; closeDrawer(); render(); };
       el2.appendChild(d);
@@ -3750,7 +3903,7 @@ async function render(){
   }
   const fn = {dashboard:renderDashboard, value:renderValue, expiry:renderExpiry, nonmoving:renderNonMoving,
     counts:renderCounts, mobile:renderMobile, review:renderReview, variance:renderVariance, byCode:renderByCode, audit:renderAudit,
-    import:renderImport, export:renderExport, exec:renderExecSummary}[state.tab];
+    editbase:renderEditBase, import:renderImport, export:renderExport, exec:renderExecSummary}[state.tab];
   await fn(section);
   renderIdentityBar();
 }
