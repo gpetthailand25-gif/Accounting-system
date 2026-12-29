@@ -1227,7 +1227,14 @@ async function setReason(roundId, itemId, reason){
 // ---------------- location / LOT mismatch exceptions ----------------
 function daysBetweenISO(isoStr){
   if(!isoStr) return null;
-  return Math.round((new Date(isoStr) - new Date())/86400000);
+  // นับเป็นจำนวนวันตามปฏิทินจากวันนี้ (เวลาของเครื่อง) — หมดอายุวันนี้ = 0
+  const [y,m,d] = String(isoStr).slice(0,10).split('-').map(Number);
+  const t = new Date();
+  return Math.round((Date.UTC(y,m-1,d) - Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()))/86400000);
+}
+// คำนวณวันคงเหลือใหม่จากวันปัจจุบัน แทนค่าที่บันทึกไว้ตอนนำเข้าไฟล์
+function refreshDte(){
+  (BASE||[]).forEach(i=>{ i.dte = (i.et && i.exp) ? daysBetweenISO(i.exp) : null; });
 }
 async function loadExceptions(roundId){
   if(EXC_CACHE[roundId]) return EXC_CACHE[roundId];
@@ -2033,7 +2040,7 @@ async function renderExpiry(container){
   container.appendChild(srcNote());
   const rangeLabels = {expired:'หมดอายุแล้ว', d7:'ภายใน 7 วัน', d30:'ภายใน 30 วัน', d60:'ภายใน 60 วัน', d90:'ภายใน 90 วัน', n30:'ใกล้หมดอายุ 0–30 วัน (รวมทุกช่วง)', n90:'ใกล้หมดอายุ 31–90 วัน (รวมทุกช่วง)'};
   const printTitleSuffix = expiryLevelFilter ? ` — เฉพาะช่วง "${rangeLabels[expiryLevelFilter]}"` : ' — ทุกช่วง';
-  container.appendChild(printHeader('รายงานสินค้าใกล้หมดอายุ (Expiry Monitoring)'+printTitleSuffix));
+  container.appendChild(printHeader('รายงานสินค้าใกล้หมดอายุ (Expiry Monitoring)'+printTitleSuffix+` · นับจากวันที่ ${fmtDateTH(isoDate(new Date()))}`));
   const expTitleRow = el('div','section-title','Expiry Monitoring <span style="color:var(--text-faint); text-transform:none; font-weight:400;">— เฉพาะวัตถุดิบที่มีวันหมดอายุ · คลิกที่การ์ดเพื่อกรองระดับ</span><div class="line"></div>');
   container.appendChild(expTitleRow);
 
@@ -3571,6 +3578,7 @@ function reportVariance(){
   return {headers, rows, title:`Variance Report — ${ACTIVE_ROUND||''}`};
 }
 function reportExpiry(){
+  refreshDte();
   const items = filterBase(BASE).filter(i=>i.et && i.cat==='วัตถุดิบ' && i.dte!=null).sort((a,b)=>a.dte-b.dte);
   const headers = ['ลำดับ','Product Code','ชื่อสินค้า','LOT/วันหมดอายุ','เหลือ (วัน)','Location','จำนวน','หน่วย','มูลค่า'];
   const rows = items.map((i,idx)=>[idx+1,i.c,i.n,fmtDateTH(i.exp),i.dte,i.loc,i.qty,i.u,Math.round(i.sv)]);
@@ -3723,6 +3731,7 @@ function setupDrawer(){
 }
 
 async function render(){
+  refreshDte();
   renderNav();
   document.getElementById('fLocation').value = state.location;
   document.getElementById('fCategory').value = state.category;
