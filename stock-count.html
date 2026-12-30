@@ -1302,6 +1302,20 @@ async function loadReasonList(){
 }
 async function saveReasonList(){ await sSet('reason_list', REASON_LIST, true); }
 
+// ข้อความสถานะบนการ์ดนับ: รวมยอดที่แจ้งว่าเจอผิด Location/LOT แล้วบอกแยกว่า "จำนวน" กับ "LOT/Location" ตรงไหม
+function recountFlag(item, exceptions){
+  if(item.status==='uncounted') return '';
+  const own = (exceptions||[]).filter(e=>e.code===item.code && e.origLoc===item.loc && e.origExp===item.exp);
+  const extra = own.reduce((a,e)=>a+(+e.foundQty||0),0);
+  const same = Math.abs((+item.finalQty||0) + extra - item.systemQty) < 1e-6;
+  const wrong = [];
+  if(own.some(e=>+e.foundQty>0 && (e.foundExp||null)!==(e.origExp||null))) wrong.push('LOT');
+  if(own.some(e=>+e.foundQty>0 && e.foundLoc && e.foundLoc!==e.origLoc)) wrong.push('Location');
+  const text = wrong.length
+    ? `⚠️ ${same?'จำนวนตรง แต่':'จำนวนไม่ตรง และ'}${wrong.join(' และ ')}ไม่ตรง — แตะเพื่อนับซ้ำ`
+    : (same ? '✅ นับแล้ว ตรงกับระบบ' : '⚠️ นับแล้ว ไม่ตรง — แตะเพื่อนับซ้ำ');
+  return `<div class="recount-flag">${text}</div>`;
+}
 // รวมจำนวนที่พบจากรายงานผิดตำแหน่ง/ผิด LOT (exceptions) กลับเข้ากับแถวต้นทางที่รายงานเรื่องนั้น
 // เหตุผล: ถ้ารหัสสินค้าเดียวกัน แต่เจอผิด Location/LOT ให้นับรวมเป็นยอดเดียวกัน เพราะสิ่งที่ต้องเช็คหลักคือ "จำนวนรวมตรงไหม"
 // ส่วนตำแหน่ง/LOT ที่ผิดจริงจะไปแก้ไขข้อมูลภายหลัง (ผ่านการอนุมัติ exception) ไม่ใช่ตัวชี้วัดความถูกต้องของยอดนับ
@@ -1674,6 +1688,8 @@ function renderIdentityBar(){
 function statusLabel(s){ return {draft:'Draft', counting:'Counting', review:'Waiting for Review', approved:'Approved', closed:'Closed'}[s]||s; }
 // รอบที่ถูกล็อกแล้ว (approved/closed) ห้ามแก้ไขข้อมูลการนับ/เหตุผล/รายงานผิดปกติใดๆ อีก เพื่อรักษาความถูกต้องของข้อมูลหลังอนุมัติ
 // รายชื่อ Location สำหรับ dropdown: รวมจากข้อมูลตั้งต้นและรอบนับที่โหลดอยู่ ตัดค่าว่างออก
+// Location มาตรฐาน (จาก Location.xlsx) — เพิ่ม/แก้ชื่อที่นี่
+const LOCATION_MASTER = ['อินโนว่าชั้น1','อินโนว่าชั้น2','โกดัง','อินโนว่า ตู้คอนเทนเนอร์','อินโนว่า ห้องชิว','อินโนว่า ห้องแช่แข็ง','อินโนว่า ห้องคุกกี้','เนย์คิริน ตู้แช่เย็น','อินโนว่าชั้น3','คอนเทนเนอร์ไร่ขิง42','ตู้คอนเนอร์ โกดัง66/2'];
 function locationList(){
   const all = [...(BASE||[]), ...Object.values(DETAIL_CACHE).flatMap(d=>d||[])];
   return [...new Set(all.map(i=>String(i.loc||'').trim()).filter(Boolean))].sort();
@@ -2349,8 +2365,14 @@ async function renderMobile(container){
   uniqCodes.forEach((i,code)=>{ const o=document.createElement('option'); o.value=code; o.label=i.n; niCodeListEl.appendChild(o); });
   const niLocSel = newItemForm.querySelector('.ni-loc');
   noWheelChange(newItemForm.querySelector('.ni-qty'));
-  locationList().forEach(l=>{ const o=document.createElement('option'); o.value=l; o.textContent=l; niLocSel.appendChild(o); });
+  LOCATION_MASTER.forEach(l=>{ const o=document.createElement('option'); o.value=l; o.textContent=l; niLocSel.appendChild(o); });
   const niCodeInp = newItemForm.querySelector('.ni-code');
+  sGet('product_master', true).then(list=>(list||[]).forEach(p=>{
+    if(uniqCodes.has(p.c)) return;
+    uniqCodes.set(p.c, p);
+    const o = document.createElement('option'); o.value = p.c; o.textContent = p.n;
+    newItemForm.querySelector('#niCodeList')?.appendChild(o);
+  }));
   const niNameWrap = newItemForm.querySelector('#niNamePreviewWrap');
   const niNamePreview = newItemForm.querySelector('.ni-name-preview');
   niCodeInp.oninput = ()=>{
@@ -2556,7 +2578,7 @@ async function renderMobile(container){
           <div><span>Location</span>${item.loc}</div>
           <div class="sysqty"><span>ยอดคงเหลือในระบบ</span>${num(item.systemQty)} ${item.unit}</div>
         </div>
-        ${item.status!=='uncounted' ? `<div class="recount-flag">${item.status==='matched'?'✅ นับแล้ว ตรงกับระบบ':'⚠️ นับแล้ว ไม่ตรง — แตะเพื่อนับซ้ำ'}</div>` : ''}
+        ${recountFlag(item, exceptions)}
         ${(function(){
           // แสดงข้อมูลรายงานผิดตำแหน่ง/ผิด LOT ที่เคยแจ้งไว้แล้วของแถวนี้ (ถ้ามี) — ให้เห็นข้อมูลที่กรอกไว้โดยไม่ต้องกดเปิดฟอร์มใหม่ พร้อมปุ่มลบ
           const myExc = exceptions.filter(e=> e.code===item.code && e.origLoc===item.loc && e.origExp===item.exp);
@@ -2672,7 +2694,7 @@ async function renderMobile(container){
       const excForm = card.querySelector('.exc-form');
       excToggle.onclick = ()=>{ excForm.style.display = excForm.style.display==='none' ? 'flex' : 'none'; };
       const locSel = card.querySelector('.exc-loc');
-      locationList().forEach(l=>{ const o=document.createElement('option'); o.value=l; o.textContent=l; locSel.appendChild(o); });
+      LOCATION_MASTER.forEach(l=>{ const o=document.createElement('option'); o.value=l; o.textContent=l; locSel.appendChild(o); });
       const locField = card.querySelector('.loc-field');
       const lotField = card.querySelector('.lot-field');
       noWheelChange(card.querySelector('.exc-qty'));
@@ -3261,6 +3283,8 @@ function rowsToItems(rows){
   rows.forEach((r,idx)=>{
     const pk = parseProductKeyJS(r['ProductKey']);
     if(!pk.code){ anomalies.push(`แถว ${idx+2}: ไม่มี ProductKey`); return; }
+    const rowLoc = (r['Location']||'').trim();
+    if(!LOCATION_MASTER.includes(rowLoc)) anomalies.push(`แถว ${idx+2}: Location ไม่ตรงรายการมาตรฐาน (${rowLoc||'ว่าง'})`);
     const qty = parseNumJS(r['Lot_Balance']);
     if(r['Lot_Balance']!==undefined && isNaN(parseFloat(String(r['Lot_Balance']).replace(/[$,]/g,'')))){ anomalies.push(`แถว ${idx+2}: Lot_Balance ไม่ใช่ตัวเลข (${r['Lot_Balance']})`); }
     const uc = parseNumJS(r['Price/Unit']);
@@ -3367,7 +3391,23 @@ function exportPrintPDF(title, headers, rows, orientation){
 // ============================================================
 let importState = {rows:null, headers:[], items:null, anomalies:[], mode:'replace', filename:''};
 
+function renderProductMaster(container){
+  const box = el('div','footer-note','<b>ทะเบียนสินค้า</b> (อัปโหลดเมื่อมีสินค้าเพิ่มหรือเปลี่ยน ไม่กระทบยอดคงเหลือ) ');
+  const inp = el('input'), info = el('div'); inp.type = 'file'; inp.accept = '.csv,.xlsx';
+  sGet('product_master', true).then(l=>{ if(l) info.textContent = `ในระบบ ${l.length} รายการ`; });
+  inp.onchange = async ()=>{
+    const f = inp.files[0]; if(!f) return;
+    const wb = /\.csv$/i.test(f.name) ? XLSX.read((await f.text()).replace(/^\uFEFF/,''), {type:'string', raw:true}) : XLSX.read(await f.arrayBuffer());
+    const list = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {defval:''})
+      .map(r=>({c:String(r.ProductID||'').trim(), n:String(r.ProductName||'').trim(), u:String(r.Unit||'').trim(), cat:String(r['Product type']||'').trim(), active:String(r.Active).trim().toUpperCase()!=='N'}))
+      .filter(x=>x.c);
+    if(!list.length){ toast('ไม่พบคอลัมน์ ProductID ในไฟล์','error'); return; }
+    if(await sSet('product_master', list, true)){ info.textContent = `ในระบบ ${list.length} รายการ`; toast('บันทึกทะเบียนสินค้าแล้ว','success'); }
+  };
+  box.append(inp, info); container.appendChild(box);
+}
 function renderImport(container){
+  renderProductMaster(container);
   container.appendChild(el('div','footer-note','<b>วิธีใช้งานรายเดือน:</b> ทุกสิ้นเดือน อัปโหลดไฟล์ยอดคงเหลือของเดือนนั้นที่นี่ (โหมด "แทนที่ทั้งหมด") เพื่ออัปเดต Stock Balance ให้เป็นยอดล่าสุด แล้วจึงไปสร้างรอบนับสต็อกใหม่จากยอดนี้ที่แท็บ "รอบการนับ" — Dashboard, มูลค่าสต็อก, หมดอายุ และไม่เคลื่อนไหว จะอัปเดตตามยอดที่นำเข้าล่าสุดทันที'));
 
   if(SEED_META){
@@ -3891,7 +3931,13 @@ function renderEditBase(container){
       const row = el('label', null, label); row.style.cssText = 'display:block;margin-top:8px;';
       const inp = el('input'); inp.type = type; if(type==='number') inp.step = 'any';
       inp.value = item[k]==null ? '' : item[k]; inp.style.cssText = 'display:block;width:100%;padding:8px;';
-      row.appendChild(inp); box.appendChild(row); inputs[k] = inp;
+      let field = inp;
+      if(k==='loc'){
+        field = el('select'); field.style.cssText = inp.style.cssText;
+        [...new Set([item.loc, ...LOCATION_MASTER])].forEach(l=>{ const o = el('option'); o.value = o.textContent = l; field.appendChild(o); });
+        field.value = item.loc;
+      }
+      row.appendChild(field); box.appendChild(row); inputs[k] = field;
     });
     const save = el('button','btn btn-primary','บันทึกการแก้ไข'), cancel = el('button','btn','ยกเลิก');
     save.style.margin = '12px 8px 0 0';
